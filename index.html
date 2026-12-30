@@ -577,7 +577,21 @@
     }
     return '';
   }
-
+function normalizeName(name) {
+    return String(name || '')
+      .trim()
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/ς/g, 'σ')
+      .replace(/ει|οι|υι/g, 'ι')
+      .replace(/αι/g, 'ε')
+      .replace(/[ηυ]/g, 'ι')
+      .replace(/ω/g, 'ο')
+      .replace(/(.)\1+/g, '$1')
+      .replace(/\s+/g, ' ');
+  }
+  
   function isExtraPlayer(name) {
     const p = state && state.players ? state.players.find(x => x.name === name) : null;
     return p ? !p.isCore : false;
@@ -1084,11 +1098,12 @@
       return;
     }
 
+    const normalizedNew = normalizeName(name);
     const existing = (state && state.players ? state.players : []).find(
-      p => p.name.trim().toLowerCase() === name.toLowerCase()
+      p => normalizeName(p.name) === normalizedNew
     );
     if (existing) {
-      showMsg('modalMsg', `Υπάρχει ήδη παίκτης με το όνομα "${existing.name}".`, 'error');
+      showMsg('modalMsg', `Υπάρχει ήδη παρόμοιο όνομα παίκτη: "${existing.name}".`, 'error');
       return;
     }
 
