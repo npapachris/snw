@@ -238,23 +238,22 @@
 
   <!-- 1. ΑΡΧΙΚΗ ΟΘΟΝΗ (Καλωσόρισμα) -->
   <div id="viewHome" class="hidden">
-    <div class="topbar">
-      <div class="brand">
-        <span class="logo-slot"></span>
-        <div>
-          <div class="brand-title">SNW</div>
-          <div class="brand-sub">Saturday Night Wood</div>
-        </div>
-      </div>
+    <div class="topbar" style="margin-bottom:14px;">
+      <span class="date-pill" id="homeDate" style="margin-bottom:0;"></span>
       <button class="icon-btn" onclick="loadState()" title="Ανανέωση">↻</button>
     </div>
 
-    <div class="center"><span class="date-pill" id="homeDate"></span></div>
+    <div class="card center" style="padding:36px 22px 26px;">
+      <div class="logo-slot-lg" style="margin:0 auto 10px; display:flex; justify-content:center;"></div>
+      <div style="font-size:1.9rem; font-weight:800; letter-spacing:1.5px; color:var(--navy); line-height:1.1;">SNW</div>
+      <div style="font-size:0.86rem; font-weight:600; color:var(--muted); letter-spacing:0.6px; margin-top:4px;">Saturday Night Wood</div>
 
-    <div class="card center" style="padding:28px 18px;">
-      <div style="font-size:2.6rem; margin-bottom:8px;">🃏</div>
-      <h2 style="margin:0 0 6px;">Έτοιμοι για ξύλο;</h2>
-      <p class="muted" style="margin:0 0 18px;">Δεν υπάρχει ενεργό παιχνίδι απόψε. Δημιούργησε ένα νέο παιχνίδι για να ξεκινήσετε!</p>
+      <div style="width:48px; height:2px; background:var(--border); border-radius:2px; margin:20px auto;"></div>
+
+      <h2 style="margin:0 0 8px; font-size:1.25rem; color:var(--navy);">Έτοιμοι για ξύλο;</h2>
+      <p class="muted" style="margin:0 auto 22px; max-width:320px; line-height:1.45;">
+        Δεν υπάρχει ενεργό παιχνίδι απόψε. Δημιούργησε ένα νέο παιχνίδι για να ξεκινήσετε!
+      </p>
       <button class="btn btn-primary" onclick="openCreateMatch()">+ Δημιουργία Παιχνιδιού</button>
     </div>
 
@@ -529,6 +528,10 @@
 
   window.onload = () => {
     document.querySelectorAll('.logo-slot').forEach(el => { el.innerHTML = SNW_LOGO_SVG; });
+    const heroLogo = document.querySelector('.logo-slot-lg');
+    if (heroLogo) {
+      heroLogo.innerHTML = SNW_LOGO_SVG.replace('width="34" height="34"', 'width="68" height="68"');
+    }
     loadState();
   };
 
