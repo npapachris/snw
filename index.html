@@ -4,6 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>SNW</title>
+  <link rel="icon" type="image/png" href="snw-icon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="snw-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="SNW">
   <style>
     :root {
       --bg: #f4f6f9;
@@ -158,7 +164,7 @@
 
     .inputs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     label { display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 4px; color: var(--muted); }
-    input[type="number"], input[type="text"], select {
+    input[type="number"], input[type="text"], input[type="password"], select {
       width: 100%;
       padding: 10px;
       border: 1.5px solid var(--border);
@@ -176,6 +182,16 @@
       border-radius: 12px;
       padding: 10px 12px;
       font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    .closed-banner {
+      background: #fef3c7;
+      color: #92400e;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
       font-weight: 700;
       margin-bottom: 10px;
       text-align: center;
@@ -284,6 +300,21 @@
       </div>
     </div>
 
+    <div class="card">
+      <div style="font-weight:800; font-size:1rem;">3. Ονόματα Ομάδων (προαιρετικά)</div>
+      <div class="muted" style="margin-top:2px; margin-bottom:10px;">Αν μείνουν κενά, θα ονομαστούν αυτόματα Α και Β</div>
+      <div class="inputs-grid" style="margin-bottom:0;">
+        <div>
+          <label style="color:var(--teamA);">Όνομα Ομάδας 1</label>
+          <input type="text" id="inTeamAName" placeholder="Α">
+        </div>
+        <div>
+          <label style="color:var(--teamB);">Όνομα Ομάδας 2</label>
+          <input type="text" id="inTeamBName" placeholder="Β">
+        </div>
+      </div>
+    </div>
+
     <button id="btnStartMatch" class="btn btn-primary" onclick="submitCreateMatch()">🎲 Έναρξη & Κλήρωση Ομάδων</button>
   </div>
 
@@ -297,21 +328,25 @@
           <div class="brand-sub" id="matchDateSub"></div>
         </div>
       </div>
-      <button class="icon-btn" onclick="loadState()" title="Ανανέωση">↻</button>
+      <div class="row">
+        <button id="btnCloseOrBack" class="btn btn-secondary btn-sm" onclick="handleMatchHeaderAction()">Κλείσιμο</button>
+        <button class="icon-btn" onclick="refreshCurrentMatch()" title="Ανανέωση">↻</button>
+      </div>
     </div>
 
     <div id="drawBanner" class="draw-banner hidden">🎲 Η κλήρωση ολοκληρώθηκε! (Τυχαίες Ομάδες)</div>
+    <div id="closedBanner" class="closed-banner hidden">🔒 Κλεισμένο παιχνίδι — απαιτείται PIN για οποιαδήποτε αλλαγή.</div>
     <div id="matchMsg" class="msg"></div>
 
     <div class="card">
       <div class="scoreboard">
         <div class="score-box a">
-          <div class="score-label" id="scoreLabelA">ΟΜΑΔΑ Α</div>
+          <div class="score-label" id="scoreLabelA">Α</div>
           <div class="score-val" id="scoreValA">0</div>
           <div class="wins-badge" id="winsA">0 νίκες</div>
         </div>
         <div class="score-box b">
-          <div class="score-label" id="scoreLabelB">ΟΜΑΔΑ Β</div>
+          <div class="score-label" id="scoreLabelB">Β</div>
           <div class="score-val" id="scoreValB">0</div>
           <div class="wins-badge" id="winsB">0 νίκες</div>
         </div>
@@ -325,7 +360,7 @@
 
     <div class="row" style="margin-bottom:14px;">
       <button class="btn btn-primary" style="flex:2;" onclick="openNewGame()">+ Νέα Παρτίδα</button>
-      <button class="btn btn-secondary" style="flex:1;" onclick="openAddPlayerModal(true)">+ Παίκτης</button>
+      <button class="btn btn-secondary" style="flex:1;" onclick="openEditTeamsModal()">✎ Ομάδες</button>
     </div>
 
     <div style="font-weight:800; margin-bottom:8px;">Παρτίδες <span class="muted" id="gamesCountTitle"></span></div>
@@ -349,9 +384,9 @@
 
     <div class="card">
       <div style="font-weight:800; margin-bottom:6px;">1. Επιλογή Ζευγαριών</div>
-      <div style="font-size:0.8rem; font-weight:700; color:var(--teamA);" id="formLabelA">Ομάδα Α (2 παίκτες)</div>
+      <div style="font-size:0.8rem; font-weight:700; color:var(--teamA);" id="formLabelA">Α (2 παίκτες)</div>
       <div id="chipsTeamA" class="chips"></div>
-      <div style="font-size:0.8rem; font-weight:700; color:var(--teamB); margin-top:10px;" id="formLabelB">Ομάδα Β (2 παίκτες)</div>
+      <div style="font-size:0.8rem; font-weight:700; color:var(--teamB); margin-top:10px;" id="formLabelB">Β (2 παίκτες)</div>
       <div id="chipsTeamB" class="chips"></div>
     </div>
 
@@ -359,19 +394,19 @@
       <div style="font-weight:800; margin-bottom:8px;">2. Σκορ Παρτίδας</div>
       <div class="inputs-grid">
         <div>
-          <label style="color:var(--teamA);" id="lblBirA">Ομάδα Α - Μπιρίμπες (×100)</label>
+          <label style="color:var(--teamA);" id="lblBirA">Α - Μπιρίμπες (×100)</label>
           <input type="number" step="100" id="inBirA" oninput="updateGamePreview()">
         </div>
         <div>
-          <label style="color:var(--teamB);" id="lblBirB">Ομάδα Β - Μπιρίμπες (×100)</label>
+          <label style="color:var(--teamB);" id="lblBirB">Β - Μπιρίμπες (×100)</label>
           <input type="number" step="100" id="inBirB" oninput="updateGamePreview()">
         </div>
         <div>
-          <label style="color:var(--teamA);" id="lblFylA">Ομάδα Α - Φύλλα (×10)</label>
+          <label style="color:var(--teamA);" id="lblFylA">Α - Φύλλα (×10)</label>
           <input type="number" step="10" id="inFylA" oninput="updateGamePreview()">
         </div>
         <div>
-          <label style="color:var(--teamB);" id="lblFylB">Ομάδα Β - Φύλλα (×10)</label>
+          <label style="color:var(--teamB);" id="lblFylB">Β - Φύλλα (×10)</label>
           <input type="number" step="10" id="inFylB" oninput="updateGamePreview()">
         </div>
       </div>
@@ -403,13 +438,42 @@
     <div id="mpTeamWrap" class="hidden" style="margin-bottom:12px;">
       <label>Προσθήκη στην ομάδα</label>
       <select id="mpTeam">
-        <option value="A">Ομάδα Α</option>
-        <option value="B">Ομάδα Β</option>
+        <option value="A">Α</option>
+        <option value="B">Β</option>
       </select>
     </div>
     <div class="row">
       <button class="btn btn-secondary" style="flex:1;" onclick="closePlayerModal()">Ακύρωση</button>
       <button id="btnAddPlayerSubmit" class="btn btn-primary" style="flex:1;" onclick="submitAddPlayer()">Προσθήκη</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Επεξεργασίας Ομάδων -->
+<div id="editTeamsModal" class="modal-bg hidden">
+  <div class="modal-card" style="max-height:85vh; overflow-y:auto;">
+    <div style="font-weight:800; font-size:1.05rem; margin-bottom:10px;">Επεξεργασία Ομάδων</div>
+    <div id="editTeamsMsg" class="msg"></div>
+
+    <div class="inputs-grid" style="margin-bottom:12px;">
+      <div>
+        <label style="color:var(--teamA);">Όνομα Ομάδας 1</label>
+        <input type="text" id="etNameA">
+      </div>
+      <div>
+        <label style="color:var(--teamB);">Όνομα Ομάδας 2</label>
+        <input type="text" id="etNameB">
+      </div>
+    </div>
+
+    <div class="muted" style="margin-bottom:8px;">
+      Πάτα πάνω σε έναν παίκτη για να τον αλλάξεις μεταξύ: <strong>Ομάδα 1 → Ομάδα 2 → Εκτός</strong>.
+    </div>
+    <div id="editTeamsList" class="chips" style="margin-bottom:14px;"></div>
+
+    <div class="row">
+      <button class="btn btn-secondary" style="flex:1;" onclick="closeEditTeamsModal()">Ακύρωση</button>
+      <button id="btnSaveTeams" class="btn btn-primary" style="flex:1;" onclick="submitEditTeams()">Αποθήκευση</button>
     </div>
   </div>
 </div>
@@ -431,9 +495,6 @@
       <text x="48" y="57" font-size="20" text-anchor="middle" fill="#0f172a">♣</text>
     </svg>`;
 
-  /**
-   * Κλήση στο Apps Script JSON API (χωρίς OPTIONS preflight)
-   */
   async function apiCall(action, payload = {}) {
     const res = await fetch(API_URL, {
       method: 'POST',
@@ -442,9 +503,7 @@
       redirect: 'follow'
     });
     const json = await res.json();
-    if (!json.ok) {
-      throw new Error(json.error || 'Σφάλμα επικοινωνίας με το API.');
-    }
+    if (!json.ok) throw new Error(json.error || 'Σφάλμα επικοινωνίας με το API.');
     return json.data;
   }
 
@@ -454,8 +513,19 @@
   let selA = [];
   let selB = [];
   let editingGameId = null;
+  let expectedGameNo = null;
   let modalAssignToMatch = false;
   let justCreatedRandom = false;
+  let editTeamMap = {};
+
+  function askPinIfClosed() {
+    if (state && state.currentMatch && state.currentMatch.status === 'CLOSED') {
+      const pin = prompt('Αυτό το παιχνίδι είναι κλεισμένο. Δώσε το PIN για να συνεχίσεις:');
+      if (pin === null) return null;
+      return pin.trim();
+    }
+    return '';
+  }
 
   window.onload = () => {
     document.querySelectorAll('.logo-slot').forEach(el => { el.innerHTML = SNW_LOGO_SVG; });
@@ -479,6 +549,27 @@
     }
   }
 
+  async function refreshCurrentMatch() {
+    if (state && state.currentMatch && state.currentMatch.status === 'CLOSED') {
+      await openSavedMatch(state.currentMatch.matchId);
+    } else {
+      await loadState();
+    }
+  }
+
+  async function openSavedMatch(matchId) {
+    showView('loading');
+    try {
+      state = await apiCall('getMatchDetails', { matchId });
+      justCreatedRandom = false;
+      renderMatchOverview();
+      showView('viewMatch');
+    } catch (err) {
+      alert('Σφάλμα: ' + err.message);
+      loadState();
+    }
+  }
+
   function renderAfterLoad() {
     if (!state.currentMatch) {
       document.getElementById('homeDate').textContent = state.dateLabel;
@@ -488,9 +579,9 @@
         rc.classList.remove('hidden');
         rl.innerHTML = state.recentMatches.map(m => {
           const leader = m.diff > 0 ? `${m.teamAName} +${m.diff}` : (m.diff < 0 ? `${m.teamBName} +${Math.abs(m.diff)}` : 'Ισοπαλία');
-          return `<div class="row between" style="padding:6px 0; border-top:1px solid var(--border); font-size:0.84rem;">
-            <span><strong>${m.dateShort}</strong> · ${m.modeLabel}</span>
-            <span class="muted">${leader}</span>
+          return `<div class="row between" onclick="openSavedMatch('${m.matchId}')" style="padding:10px 4px; border-top:1px solid var(--border); font-size:0.86rem; cursor:pointer;">
+            <span><strong>${m.dateShort}</strong> · ${m.modeLabel} <span class="muted">(${m.count})</span></span>
+            <span class="muted">${leader} ›</span>
           </div>`;
         }).join('');
       } else {
@@ -506,6 +597,8 @@
   /* ---- Create Match ---- */
   function openCreateMatch() {
     createSelected = state.players.map(p => p.name);
+    document.getElementById('inTeamAName').value = '';
+    document.getElementById('inTeamBName').value = '';
     setMode('random');
     renderCreateChips();
     clearMsg('createMsg');
@@ -540,6 +633,8 @@
     createMode = mode;
     document.getElementById('modeRandom').classList.toggle('active', mode === 'random');
     document.getElementById('modeGender').classList.toggle('active', mode === 'gender');
+    document.getElementById('inTeamAName').placeholder = mode === 'gender' ? 'ΑΓΟΡΙΑ' : 'Α';
+    document.getElementById('inTeamBName').placeholder = mode === 'gender' ? 'ΚΟΡΙΤΣΙΑ' : 'Β';
     document.getElementById('btnStartMatch').textContent = mode === 'random'
       ? '🎲 Έναρξη & Κλήρωση Ομάδων'
       : 'Έναρξη Παιχνιδιού';
@@ -550,7 +645,9 @@
     const btn = document.getElementById('btnStartMatch');
     btn.disabled = true;
     try {
-      state = await apiCall('createMatch', { selectedPlayers: createSelected, mode: createMode });
+      const teamAName = document.getElementById('inTeamAName').value.trim();
+      const teamBName = document.getElementById('inTeamBName').value.trim();
+      state = await apiCall('createMatch', { selectedPlayers: createSelected, mode: createMode, teamAName, teamBName });
       justCreatedRandom = (createMode === 'random');
       renderMatchOverview();
       showView('viewMatch');
@@ -567,6 +664,10 @@
     const t = state.totals;
     document.getElementById('matchDateSub').textContent = `${state.dateLabel} (${t.count} παρτίδες)`;
     document.getElementById('drawBanner').classList.toggle('hidden', !justCreatedRandom);
+    document.getElementById('closedBanner').classList.toggle('hidden', m.status !== 'CLOSED');
+
+    const hdrBtn = document.getElementById('btnCloseOrBack');
+    hdrBtn.textContent = m.status === 'CLOSED' ? '‹ Αρχική' : 'Κλείσιμο';
 
     document.getElementById('scoreLabelA').textContent = m.teamAName;
     document.getElementById('scoreLabelB').textContent = m.teamBName;
@@ -612,9 +713,27 @@
     }).join('');
   }
 
+  async function handleMatchHeaderAction() {
+    const m = state.currentMatch;
+    if (!m || m.status === 'CLOSED') {
+      loadState();
+      return;
+    }
+    if (!confirm('Να κλείσει το τρέχον παιχνίδι; (Θα μπορείς να το δεις ή να το επεξεργαστείς με PIN από τα Παλαιότερα Παιχνίδια.)')) return;
+    showView('loading');
+    try {
+      state = await apiCall('closeMatch', { matchId: m.matchId });
+      renderAfterLoad();
+    } catch (err) {
+      alert('Σφάλμα: ' + err.message);
+      showView('viewMatch');
+    }
+  }
+
   /* ---- Game Entry / Edit ---- */
   function openNewGame() {
     editingGameId = null;
+    expectedGameNo = state.games.length + 1;
     justCreatedRandom = false;
     selA = [];
     selB = [];
@@ -623,7 +742,7 @@
     document.getElementById('inBirB').value = '';
     document.getElementById('inFylB').value = '';
     document.getElementById('inNotes').value = '';
-    document.getElementById('gameFormTitle').textContent = 'Νέα Παρτίδα';
+    document.getElementById('gameFormTitle').textContent = `Νέα Παρτίδα #${expectedGameNo}`;
     document.getElementById('btnSaveGame').textContent = 'Αποθήκευση Παρτίδας';
     setupGameFormLabels();
     updateGamePreview();
@@ -636,6 +755,7 @@
     const g = state.games.find(x => x.gameId === gameId);
     if (!g) return;
     editingGameId = gameId;
+    expectedGameNo = null;
     justCreatedRandom = false;
     selA = [g.teamAP1, g.teamAP2];
     selB = [g.teamBP1, g.teamBP2];
@@ -684,6 +804,12 @@
       elA.appendChild(c);
     });
 
+    const addA = document.createElement('div');
+    addA.className = 'chip chip-add';
+    addA.textContent = '+ Προσθήκη';
+    addA.onclick = () => openAddPlayerModal(true, 'A');
+    elA.appendChild(addA);
+
     m.teamBPlayers.forEach(name => {
       const c = document.createElement('div');
       const isSel = selB.includes(name);
@@ -696,6 +822,12 @@
       };
       elB.appendChild(c);
     });
+
+    const addB = document.createElement('div');
+    addB.className = 'chip chip-add';
+    addB.textContent = '+ Προσθήκη';
+    addB.onclick = () => openAddPlayerModal(true, 'B');
+    elB.appendChild(addB);
   }
 
   function updateGamePreview() {
@@ -711,12 +843,17 @@
   }
 
   async function submitGame() {
+    const pin = askPinIfClosed();
+    if (pin === null) return;
+
     clearMsg('gameMsg');
     const btn = document.getElementById('btnSaveGame');
     btn.disabled = true;
     const payload = {
       gameId: editingGameId,
+      expectedGameNo: editingGameId ? null : expectedGameNo,
       matchId: state.currentMatch.matchId,
+      pin,
       teamAP1: selA[0] || '',
       teamAP2: selA[1] || '',
       teamBP1: selB[0] || '',
@@ -741,8 +878,11 @@
 
   async function removeGame(gameId, gameNo) {
     if (!confirm(`Να διαγραφεί η παρτίδα #${gameNo};`)) return;
+    const pin = askPinIfClosed();
+    if (pin === null) return;
+
     try {
-      state = await apiCall('deleteGame', { gameId });
+      state = await apiCall('deleteGame', { gameId, pin });
       renderMatchOverview();
       showMsg('matchMsg', `Η παρτίδα #${gameNo} διαγράφηκε.`, 'ok');
     } catch (err) {
@@ -751,7 +891,7 @@
   }
 
   /* ---- Add Player Modal ---- */
-  function openAddPlayerModal(assignToMatch) {
+  function openAddPlayerModal(assignToMatch, defaultTeam = 'A') {
     modalAssignToMatch = assignToMatch;
     document.getElementById('mpName').value = '';
     clearMsg('modalMsg');
@@ -761,6 +901,7 @@
       const sel = document.getElementById('mpTeam');
       sel.options[0].text = state.currentMatch.teamAName;
       sel.options[1].text = state.currentMatch.teamBName;
+      sel.value = defaultTeam;
     } else {
       wrap.classList.add('hidden');
     }
@@ -772,6 +913,9 @@
   }
 
   async function submitAddPlayer() {
+    const pin = modalAssignToMatch ? askPinIfClosed() : '';
+    if (pin === null) return;
+
     const name = document.getElementById('mpName').value.trim();
     const gender = document.getElementById('mpGender').value;
     const team = modalAssignToMatch ? document.getElementById('mpTeam').value : '';
@@ -779,16 +923,101 @@
     const btn = document.getElementById('btnAddPlayerSubmit');
     btn.disabled = true;
     try {
-      state = await apiCall('addPlayer', { name, gender, assignToTeam: team, matchId });
+      state = await apiCall('addPlayer', { name, gender, assignToTeam: team, matchId, pin });
       closePlayerModal();
       if (modalAssignToMatch) {
-        renderMatchOverview();
+        if (team === 'A' && selA.length < 2 && !selA.includes(name)) selA.push(name);
+        if (team === 'B' && selB.length < 2 && !selB.includes(name)) selB.push(name);
+        renderGameChips();
       } else {
         if (name && !createSelected.includes(name)) createSelected.push(name);
         renderCreateChips();
       }
     } catch (err) {
       showMsg('modalMsg', err.message, 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  /* ---- Edit Teams Modal ---- */
+  function openEditTeamsModal() {
+    const m = state.currentMatch;
+    if (!m) return;
+    clearMsg('editTeamsMsg');
+
+    document.getElementById('etNameA').value = m.teamAName;
+    document.getElementById('etNameB').value = m.teamBName;
+
+    editTeamMap = {};
+    state.players.forEach(p => {
+      if (m.teamAPlayers.includes(p.name)) editTeamMap[p.name] = 'A';
+      else if (m.teamBPlayers.includes(p.name)) editTeamMap[p.name] = 'B';
+      else editTeamMap[p.name] = 'NONE';
+    });
+
+    renderEditTeamsChips();
+    document.getElementById('editTeamsModal').classList.remove('hidden');
+  }
+
+  function closeEditTeamsModal() {
+    document.getElementById('editTeamsModal').classList.add('hidden');
+  }
+
+  function renderEditTeamsChips() {
+    const el = document.getElementById('editTeamsList');
+    const nameA = document.getElementById('etNameA').value.trim() || 'Α';
+    const nameB = document.getElementById('etNameB').value.trim() || 'Β';
+    el.innerHTML = '';
+
+    state.players.forEach(p => {
+      const status = editTeamMap[p.name] || 'NONE';
+      const c = document.createElement('div');
+      c.className = 'chip' + (status === 'A' ? ' sel-a' : (status === 'B' ? ' sel-b' : ''));
+      const badge = status === 'A' ? `${nameA}: ` : (status === 'B' ? `${nameB}: ` : '');
+      c.textContent = badge + p.name;
+
+      c.onclick = () => {
+        if (status === 'A') editTeamMap[p.name] = 'B';
+        else if (status === 'B') editTeamMap[p.name] = 'NONE';
+        else editTeamMap[p.name] = 'A';
+        renderEditTeamsChips();
+      };
+      el.appendChild(c);
+    });
+  }
+
+  async function submitEditTeams() {
+    const pin = askPinIfClosed();
+    if (pin === null) return;
+
+    clearMsg('editTeamsMsg');
+    const teamAName = document.getElementById('etNameA').value.trim();
+    const teamBName = document.getElementById('etNameB').value.trim();
+    const teamAPlayers = [];
+    const teamBPlayers = [];
+
+    Object.keys(editTeamMap).forEach(name => {
+      if (editTeamMap[name] === 'A') teamAPlayers.push(name);
+      else if (editTeamMap[name] === 'B') teamBPlayers.push(name);
+    });
+
+    const btn = document.getElementById('btnSaveTeams');
+    btn.disabled = true;
+    try {
+      state = await apiCall('updateMatchTeams', {
+        matchId: state.currentMatch.matchId,
+        pin,
+        teamAName,
+        teamBName,
+        teamAPlayers,
+        teamBPlayers
+      });
+      closeEditTeamsModal();
+      renderMatchOverview();
+      showMsg('matchMsg', 'Οι ομάδες ενημερώθηκαν.', 'ok');
+    } catch (err) {
+      showMsg('editTeamsMsg', err.message, 'error');
     } finally {
       btn.disabled = false;
     }
