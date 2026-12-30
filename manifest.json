@@ -1,13 +1,13 @@
 {
   "name": "SNW",
   "short_name": "SNW",
-  "start_url": "./",
+  "start_url": "/snw/",
   "display": "standalone",
   "background_color": "#f4f6f9",
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "snw-icon.png",
+      "src": "snw-icon.png?v=2",
       "sizes": "512x512",
       "type": "image/png"
     }
