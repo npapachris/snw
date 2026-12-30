@@ -569,15 +569,7 @@
   let justCreatedRandom = false;
   let editTeamMap = {};
 
-  function askPinIfClosed() {
-    if (state && state.currentMatch && state.currentMatch.status === 'CLOSED') {
-      const pin = prompt('Αυτό το παιχνίδι είναι κλεισμένο. Δώσε το PIN για να συνεχίσεις:');
-      if (pin === null) return null;
-      return pin.trim();
-    }
-    return '';
-  }
-function normalizeName(name) {
+  function normalizeName(name) {
     return String(name || '')
       .trim()
       .toLowerCase()
@@ -591,7 +583,16 @@ function normalizeName(name) {
       .replace(/(.)\1+/g, '$1')
       .replace(/\s+/g, ' ');
   }
-  
+
+  function askPinIfClosed() {
+    if (state && state.currentMatch && state.currentMatch.status === 'CLOSED') {
+      const pin = prompt('Αυτό το παιχνίδι είναι κλεισμένο. Δώσε το PIN για να συνεχίσεις:');
+      if (pin === null) return null;
+      return pin.trim();
+    }
+    return '';
+  }
+
   function isExtraPlayer(name) {
     const p = state && state.players ? state.players.find(x => x.name === name) : null;
     return p ? !p.isCore : false;
