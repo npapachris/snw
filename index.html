@@ -79,6 +79,60 @@
       cursor: pointer;
     }
 
+    /* Animated Tagline: Mood -> Wood */
+    .word-morph {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #475569;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      user-select: none;
+      margin-top: 4px;
+    }
+    .mw-slot {
+      position: relative;
+      display: inline-block;
+      width: 1.15em;
+      height: 1.05em;
+      vertical-align: -0.1em;
+      margin-right: 0.04em;
+    }
+    .mw-letter {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: var(--core-blue);
+      transform-origin: 50% 58%;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+    }
+    .mw-letter.w {
+      color: var(--navy);
+      opacity: 0;
+      transform: scaleX(-1) rotate(-8deg);
+    }
+    .word-morph.is-wood .mw-letter.m {
+      opacity: 0;
+      transform: scaleX(-1) rotate(8deg);
+    }
+    .word-morph.is-wood .mw-letter.w {
+      opacity: 1;
+      transform: scaleX(1) rotate(0deg);
+    }
+    .word-morph.pulse .mw-slot {
+      animation: mwFlash 0.65s ease;
+    }
+    @keyframes mwFlash {
+      0%   { filter: drop-shadow(0 0 0 rgba(0, 86, 184, 0)); }
+      45%  { filter: drop-shadow(0 0 10px rgba(0, 86, 184, 0.55)); }
+      100% { filter: drop-shadow(0 0 0 rgba(0, 86, 184, 0)); }
+    }
+
     .card {
       background: var(--card);
       border-radius: 16px;
@@ -301,7 +355,14 @@
 
     <div class="card center" style="padding:36px 22px 26px;">
       <div class="logo-slot-lg" style="margin:0 auto 10px; display:flex; justify-content:center;"></div>
-      <div style="font-size:1.15rem; font-weight:700; color:#475569; letter-spacing:0.5px; margin-top:4px;">Saturday Night Wood</div>
+      <div id="snwTagline" class="word-morph" onclick="replayMoodToWood()" title="Πάτα για επανάληψη">
+        <span>Saturday Night&nbsp;</span>
+        <span class="mw-slot" aria-label="Mood / Wood">
+          <span class="mw-letter m">M</span>
+          <span class="mw-letter w">W</span>
+        </span>
+        <span>ood</span>
+      </div>
       <div style="width:48px; height:2px; background:var(--border); border-radius:2px; margin:20px auto;"></div>
       <h2 style="margin:0 0 8px; font-size:1.25rem; color:var(--navy);">Έτοιμοι για ξύλο;</h2>
       <p class="muted" style="margin:0 auto 22px; max-width:320px; line-height:1.45;">
@@ -544,7 +605,6 @@
 </div>
 
 <script>
-  // Βάλε εδώ το Web App URL από το Google Apps Script (να τελειώνει σε /exec, ΧΩΡΙΣ /u/2/)
   const API_URL = 'https://script.google.com/macros/s/AKfycbww5Y6AaaF1WgYEc6y9lav9z3tW1AC1I1o7dAfOJgjYNOqtQmvkA0u-J1QOoBCacSuJMA/exec';
 
   const SNW_LOGO_SRC = 'snw-icon.png?v=3';
@@ -572,6 +632,22 @@
   let modalAssignToMatch = false;
   let justCreatedRandom = false;
   let editTeamMap = {};
+  let mwTimer = null;
+
+  function triggerMoodToWood() {
+    const el = document.getElementById('snwTagline');
+    if (!el) return;
+    clearTimeout(mwTimer);
+    el.classList.remove('is-wood', 'pulse');
+    void el.offsetWidth;
+    mwTimer = setTimeout(() => {
+      el.classList.add('is-wood', 'pulse');
+    }, 1100);
+  }
+
+  function replayMoodToWood() {
+    triggerMoodToWood();
+  }
 
   function normalizeName(name) {
     return String(name || '')
@@ -682,6 +758,7 @@
         rc.classList.add('hidden');
       }
       showView('viewHome');
+      triggerMoodToWood();
     } else {
       renderMatchOverview();
       showView('viewMatch');
@@ -690,7 +767,7 @@
 
   /* ---- Create Match ---- */
   function openCreateMatch() {
-    createSelected = []; // Όλοι unchecked by default
+    createSelected = [];
     manualTeamMap = {};
     document.getElementById('inTeamAName').value = '';
     document.getElementById('inTeamBName').value = '';
@@ -727,10 +804,8 @@
       return c;
     };
 
-    // Πρώτοι 12 (core)
     corePlayers.forEach(p => el.appendChild(makeChip(p)));
 
-    // Guests πάντα σε νέα γραμμή
     if (guestPlayers.length > 0) {
       const div = document.createElement('div');
       div.className = 'guests-divider';
