@@ -15,6 +15,8 @@
       --bg: #f4f6f9;
       --card: #ffffff;
       --navy: #0f172a;
+      --core-blue: #0056B8;
+      --guest-gray: #64748b;
       --teamA: #1d4ed8;
       --teamA-soft: #eff6ff;
       --teamB: #be185d;
@@ -143,24 +145,60 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .chip.sel-dark { background: var(--teamA); color: #fff; border-color: var(--teamA); }
+
+    /* Core (πρώτοι 12): unchecked λευκοί με #0056B8 γράμματα, checked ανάποδα */
+    .chip.core-player {
+      background: #ffffff;
+      color: var(--core-blue);
+      border-color: var(--core-blue);
+    }
+    .chip.core-player.checked {
+      background: var(--core-blue);
+      color: #ffffff;
+      border-color: var(--core-blue);
+    }
+
+    /* Guests: unchecked λευκοί με γκρι γράμματα, checked ανάποδα */
+    .chip.guest-player {
+      background: #ffffff;
+      color: var(--guest-gray);
+      border-color: #94a3b8;
+    }
+    .chip.guest-player.checked {
+      background: var(--guest-gray);
+      color: #ffffff;
+      border-color: var(--guest-gray);
+    }
+
+    /* Επιλογή ομάδας (σε Νέα Παρτίδα / Επεξεργασία Ομάδων / Κατ' επιλογήν) */
     .chip.sel-a { background: var(--teamA); color: #fff; border-color: var(--teamA); }
     .chip.sel-b { background: var(--teamB); color: #fff; border-color: var(--teamB); }
     .chip-add { border-style: dashed; color: var(--muted); }
 
-    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+    .guests-divider {
+      width: 100%;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 8px;
+      margin-bottom: 2px;
+    }
+
+    .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
     .mode-card {
       border: 2px solid var(--border);
       border-radius: 14px;
-      padding: 14px 10px;
+      padding: 12px 6px;
       text-align: center;
       cursor: pointer;
       background: #fff;
     }
     .mode-card.active { border-color: var(--teamA); background: var(--teamA-soft); }
-    .mode-icon { font-size: 1.5rem; margin-bottom: 6px; }
-    .mode-title { font-size: 0.9rem; font-weight: 700; }
-    .mode-desc { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .mode-icon { font-size: 1.35rem; margin-bottom: 4px; }
+    .mode-title { font-size: 0.78rem; font-weight: 700; line-height: 1.2; }
+    .mode-desc { font-size: 0.66rem; color: var(--muted); margin-top: 2px; }
 
     .inputs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     label { display: block; font-size: 0.78rem; font-weight: 700; margin-bottom: 4px; color: var(--muted); }
@@ -277,7 +315,7 @@
 
     <div class="card">
       <div style="font-weight:800; font-size:1rem;">1. Ποιοι παίζουν απόψε;</div>
-      <div class="muted" style="margin-top:2px;">Επίλεξε τουλάχιστον 4 παίκτες</div>
+      <div class="muted" style="margin-top:2px;">Επίλεξε τουλάχιστον 4 παρόντες παίκτες</div>
       <div id="createPlayersChips" class="chips"></div>
       <div class="muted" id="selectedCountLabel" style="margin-top:6px;">0 παίκτες επιλέχθηκαν</div>
     </div>
@@ -289,13 +327,26 @@
         <div id="modeRandom" class="mode-card active" onclick="setMode('random')">
           <div class="mode-icon">🔀</div>
           <div class="mode-title">Τυχαία Κλήρωση</div>
-          <div class="mode-desc">Τυχαίες ομάδες απόψε</div>
+          <div class="mode-desc">Τυχαίες ομάδες</div>
         </div>
         <div id="modeGender" class="mode-card" onclick="setMode('gender')">
           <div class="mode-icon">👥</div>
           <div class="mode-title">Αγόρια - Κορίτσια</div>
-          <div class="mode-desc">Παραδοσιακό ντέρμπι</div>
+          <div class="mode-desc">Κλασικό ντέρμπι</div>
         </div>
+        <div id="modeManual" class="mode-card" onclick="setMode('manual')">
+          <div class="mode-icon">✋</div>
+          <div class="mode-title">Κατ' επιλογήν</div>
+          <div class="mode-desc">Ορισμός από σένα</div>
+        </div>
+      </div>
+
+      <!-- Εμφανίζεται μόνο στο "Κατ' επιλογήν" -->
+      <div id="manualTeamsWrap" class="hidden" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+        <div class="muted" style="margin-bottom:6px;">
+          Πάτα πάνω σε κάθε παρόντα παίκτη για να τον βάλεις: <strong>Ομάδα 1 → Ομάδα 2 → Εκτός</strong>.
+        </div>
+        <div id="manualTeamsChips" class="chips"></div>
       </div>
     </div>
 
@@ -305,11 +356,11 @@
       <div class="inputs-grid" style="margin-bottom:0;">
         <div>
           <label style="color:var(--teamA);">Όνομα Ομάδας 1</label>
-          <input type="text" id="inTeamAName" placeholder="Α">
+          <input type="text" id="inTeamAName" placeholder="Α" oninput="if (createMode === 'manual') renderManualTeamsChips()">
         </div>
         <div>
           <label style="color:var(--teamB);">Όνομα Ομάδας 2</label>
-          <input type="text" id="inTeamBName" placeholder="Β">
+          <input type="text" id="inTeamBName" placeholder="Β" oninput="if (createMode === 'manual') renderManualTeamsChips()">
         </div>
       </div>
     </div>
@@ -509,6 +560,7 @@
   let state = null;
   let createSelected = [];
   let createMode = 'random';
+  let manualTeamMap = {}; // { 'Μάριος': 'A' | 'B' | 'NONE' }
   let selA = [];
   let selB = [];
   let editingGameId = null;
@@ -524,6 +576,24 @@
       return pin.trim();
     }
     return '';
+  }
+
+  function isExtraPlayer(name) {
+    const p = state && state.players ? state.players.find(x => x.name === name) : null;
+    return p ? !p.isCore : false;
+  }
+
+  function sortByCoreAndFreq(names) {
+    const map = {};
+    (state && state.players ? state.players : []).forEach(p => { map[p.name] = p; });
+    return [...names].sort((a, b) => {
+      const pa = map[a] || { isCore: false, matchCount: 0, name: a };
+      const pb = map[b] || { isCore: false, matchCount: 0, name: b };
+      if (pa.isCore !== pb.isCore) return pa.isCore ? -1 : 1;
+      if (pa.isCore) return pa.name.localeCompare(pb.name, 'el');
+      if (pb.matchCount !== pa.matchCount) return pb.matchCount - pa.matchCount;
+      return pa.name.localeCompare(pb.name, 'el');
+    });
   }
 
   window.onload = () => {
@@ -599,7 +669,8 @@
 
   /* ---- Create Match ---- */
   function openCreateMatch() {
-    createSelected = state.players.map(p => p.name);
+    createSelected = []; // Όλοι unchecked by default
+    manualTeamMap = {};
     document.getElementById('inTeamAName').value = '';
     document.getElementById('inTeamBName').value = '';
     setMode('random');
@@ -611,18 +682,42 @@
   function renderCreateChips() {
     const el = document.getElementById('createPlayersChips');
     el.innerHTML = '';
-    state.players.forEach(p => {
+
+    const corePlayers = state.players.filter(p => p.isCore);
+    const guestPlayers = state.players.filter(p => !p.isCore);
+
+    const makeChip = (p) => {
       const c = document.createElement('div');
       const isSel = createSelected.includes(p.name);
-      c.className = 'chip' + (isSel ? ' sel-dark' : '');
+      const roleClass = p.isCore ? 'core-player' : 'guest-player';
+      c.className = `chip ${roleClass}` + (isSel ? ' checked' : '');
       c.textContent = (isSel ? '✓ ' : '') + p.name;
       c.onclick = () => {
-        if (createSelected.includes(p.name)) createSelected = createSelected.filter(n => n !== p.name);
-        else createSelected.push(p.name);
+        if (createSelected.includes(p.name)) {
+          createSelected = createSelected.filter(n => n !== p.name);
+          delete manualTeamMap[p.name];
+        } else {
+          createSelected.push(p.name);
+          if (!manualTeamMap[p.name]) manualTeamMap[p.name] = 'A';
+        }
         renderCreateChips();
+        if (createMode === 'manual') renderManualTeamsChips();
       };
-      el.appendChild(c);
-    });
+      return c;
+    };
+
+    // Πρώτοι 12 (core)
+    corePlayers.forEach(p => el.appendChild(makeChip(p)));
+
+    // Guests πάντα σε νέα γραμμή
+    if (guestPlayers.length > 0) {
+      const div = document.createElement('div');
+      div.className = 'guests-divider';
+      div.textContent = 'Guests';
+      el.appendChild(div);
+      guestPlayers.forEach(p => el.appendChild(makeChip(p)));
+    }
+
     const add = document.createElement('div');
     add.className = 'chip chip-add';
     add.textContent = '+ Προσθήκη παίκτη';
@@ -632,25 +727,83 @@
     document.getElementById('selectedCountLabel').textContent = `${createSelected.length} παίκτες επιλέχθηκαν`;
   }
 
+  function renderManualTeamsChips() {
+    const el = document.getElementById('manualTeamsChips');
+    const nameA = document.getElementById('inTeamAName').value.trim() || 'Α';
+    const nameB = document.getElementById('inTeamBName').value.trim() || 'Β';
+    el.innerHTML = '';
+
+    if (createSelected.length === 0) {
+      el.innerHTML = `<span class="muted">Επίλεξε πρώτα παρόντες παίκτες στο βήμα 1.</span>`;
+      return;
+    }
+
+    sortByCoreAndFreq(createSelected).forEach(name => {
+      const status = manualTeamMap[name] || 'NONE';
+      const c = document.createElement('div');
+      const roleClass = isExtraPlayer(name) ? 'guest-player' : 'core-player';
+      c.className = `chip ${roleClass}` + (status === 'A' ? ' sel-a' : (status === 'B' ? ' sel-b' : ''));
+      const badge = status === 'A' ? `${nameA}: ` : (status === 'B' ? `${nameB}: ` : '');
+      c.textContent = badge + name;
+      c.onclick = () => {
+        if (status === 'A') manualTeamMap[name] = 'B';
+        else if (status === 'B') manualTeamMap[name] = 'NONE';
+        else manualTeamMap[name] = 'A';
+        renderManualTeamsChips();
+      };
+      el.appendChild(c);
+    });
+  }
+
   function setMode(mode) {
     createMode = mode;
     document.getElementById('modeRandom').classList.toggle('active', mode === 'random');
     document.getElementById('modeGender').classList.toggle('active', mode === 'gender');
+    document.getElementById('modeManual').classList.toggle('active', mode === 'manual');
+    document.getElementById('manualTeamsWrap').classList.toggle('hidden', mode !== 'manual');
+
     document.getElementById('inTeamAName').placeholder = mode === 'gender' ? 'ΑΓΟΡΙΑ' : 'Α';
     document.getElementById('inTeamBName').placeholder = mode === 'gender' ? 'ΚΟΡΙΤΣΙΑ' : 'Β';
-    document.getElementById('btnStartMatch').textContent = mode === 'random'
-      ? '🎲 Έναρξη & Κλήρωση Ομάδων'
-      : 'Έναρξη Παιχνιδιού';
+
+    if (mode === 'random') {
+      document.getElementById('btnStartMatch').textContent = '🎲 Έναρξη & Κλήρωση Ομάδων';
+    } else if (mode === 'gender') {
+      document.getElementById('btnStartMatch').textContent = 'Έναρξη Παιχνιδιού';
+    } else {
+      document.getElementById('btnStartMatch').textContent = 'Έναρξη με Επιλεγμένες Ομάδες';
+      renderManualTeamsChips();
+    }
   }
 
   async function submitCreateMatch() {
     clearMsg('createMsg');
+    const teamAName = document.getElementById('inTeamAName').value.trim();
+    const teamBName = document.getElementById('inTeamBName').value.trim();
+
+    let teamAPlayers = [];
+    let teamBPlayers = [];
+    if (createMode === 'manual') {
+      createSelected.forEach(name => {
+        if (manualTeamMap[name] === 'A') teamAPlayers.push(name);
+        else if (manualTeamMap[name] === 'B') teamBPlayers.push(name);
+      });
+      if (teamAPlayers.length < 2 || teamBPlayers.length < 2) {
+        showMsg('createMsg', 'Βάλε τουλάχιστον 2 παίκτες σε κάθε ομάδα.', 'error');
+        return;
+      }
+    }
+
     const btn = document.getElementById('btnStartMatch');
     btn.disabled = true;
     try {
-      const teamAName = document.getElementById('inTeamAName').value.trim();
-      const teamBName = document.getElementById('inTeamBName').value.trim();
-      state = await apiCall('createMatch', { selectedPlayers: createSelected, mode: createMode, teamAName, teamBName });
+      state = await apiCall('createMatch', {
+        selectedPlayers: createSelected,
+        mode: createMode,
+        teamAName,
+        teamBName,
+        teamAPlayers,
+        teamBPlayers
+      });
       justCreatedRandom = (createMode === 'random');
       renderMatchOverview();
       showView('viewMatch');
@@ -678,8 +831,14 @@
     document.getElementById('scoreValB').textContent = t.teamB.toLocaleString('el-GR');
     document.getElementById('winsA').textContent = `${t.winsA} ${t.winsA === 1 ? 'νίκη' : 'νίκες'}`;
     document.getElementById('winsB').textContent = `${t.winsB} ${t.winsB === 1 ? 'νίκη' : 'νίκες'}`;
-    document.getElementById('rosterA').textContent = m.teamAPlayers.join(', ');
-    document.getElementById('rosterB').textContent = m.teamBPlayers.join(', ');
+
+    const fmtRoster = (arr) => sortByCoreAndFreq(arr).map(n =>
+      isExtraPlayer(n)
+        ? `<span style="background:#e2e8f0; color:#334155; padding:1px 6px; border-radius:6px;">${n}</span>`
+        : n
+    ).join(', ');
+    document.getElementById('rosterA').innerHTML = fmtRoster(m.teamAPlayers);
+    document.getElementById('rosterB').innerHTML = fmtRoster(m.teamBPlayers);
 
     const diffEl = document.getElementById('diffLabel');
     if (t.diff > 0) diffEl.textContent = `Προηγείται ${m.teamAName} +${t.diff.toLocaleString('el-GR')}`;
@@ -794,10 +953,11 @@
     elA.innerHTML = '';
     elB.innerHTML = '';
 
-    m.teamAPlayers.forEach(name => {
+    sortByCoreAndFreq(m.teamAPlayers).forEach(name => {
       const c = document.createElement('div');
       const isSel = selA.includes(name);
-      c.className = 'chip' + (isSel ? ' sel-a' : '');
+      const roleClass = isExtraPlayer(name) ? 'guest-player' : 'core-player';
+      c.className = `chip ${roleClass}` + (isSel ? ' sel-a' : '');
       c.textContent = (isSel ? '✓ ' : '') + name;
       c.onclick = () => {
         if (selA.includes(name)) selA = selA.filter(n => n !== name);
@@ -813,10 +973,11 @@
     addA.onclick = () => openAddPlayerModal(true, 'A');
     elA.appendChild(addA);
 
-    m.teamBPlayers.forEach(name => {
+    sortByCoreAndFreq(m.teamBPlayers).forEach(name => {
       const c = document.createElement('div');
       const isSel = selB.includes(name);
-      c.className = 'chip' + (isSel ? ' sel-b' : '');
+      const roleClass = isExtraPlayer(name) ? 'guest-player' : 'core-player';
+      c.className = `chip ${roleClass}` + (isSel ? ' sel-b' : '');
       c.textContent = (isSel ? '✓ ' : '') + name;
       c.onclick = () => {
         if (selB.includes(name)) selB = selB.filter(n => n !== name);
@@ -916,10 +1077,24 @@
   }
 
   async function submitAddPlayer() {
+    clearMsg('modalMsg');
+    const name = document.getElementById('mpName').value.trim();
+    if (!name) {
+      showMsg('modalMsg', 'Γράψε ένα όνομα παίκτη.', 'error');
+      return;
+    }
+
+    const existing = (state && state.players ? state.players : []).find(
+      p => p.name.trim().toLowerCase() === name.toLowerCase()
+    );
+    if (existing) {
+      showMsg('modalMsg', `Υπάρχει ήδη παίκτης με το όνομα "${existing.name}".`, 'error');
+      return;
+    }
+
     const pin = modalAssignToMatch ? askPinIfClosed() : '';
     if (pin === null) return;
 
-    const name = document.getElementById('mpName').value.trim();
     const gender = document.getElementById('mpGender').value;
     const team = modalAssignToMatch ? document.getElementById('mpTeam').value : '';
     const matchId = modalAssignToMatch && state.currentMatch ? state.currentMatch.matchId : '';
@@ -933,8 +1108,12 @@
         if (team === 'B' && selB.length < 2 && !selB.includes(name)) selB.push(name);
         renderGameChips();
       } else {
-        if (name && !createSelected.includes(name)) createSelected.push(name);
+        if (name && !createSelected.includes(name)) {
+          createSelected.push(name);
+          manualTeamMap[name] = 'A';
+        }
         renderCreateChips();
+        if (createMode === 'manual') renderManualTeamsChips();
       }
     } catch (err) {
       showMsg('modalMsg', err.message, 'error');
@@ -976,7 +1155,8 @@
     state.players.forEach(p => {
       const status = editTeamMap[p.name] || 'NONE';
       const c = document.createElement('div');
-      c.className = 'chip' + (status === 'A' ? ' sel-a' : (status === 'B' ? ' sel-b' : ''));
+      const roleClass = p.isCore ? 'core-player' : 'guest-player';
+      c.className = `chip ${roleClass}` + (status === 'A' ? ' sel-a' : (status === 'B' ? ' sel-b' : ''));
       const badge = status === 'A' ? `${nameA}: ` : (status === 'B' ? `${nameB}: ` : '');
       c.textContent = badge + p.name;
 
