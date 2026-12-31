@@ -339,6 +339,7 @@
       padding: 16px;
       z-index: 50;
     }
+    #playerModal { z-index: 70; }
     .modal-card { background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 380px; }
   </style>
 </head>
@@ -542,7 +543,7 @@
         <span style="color:var(--teamB);">Σύνολο: <span id="prevB">0</span></span>
       </div>
       <label>Σημείωση (προαιρετικά)</label>
-      <input type="text" id="inNotes" placeholder="π.χ. Καθαρή μπιρίμπα">
+      <input type="text" id="inNotes" placeholder="π.χ. Όλα τα μπαλαντερ στην ομάδα...">
     </div>
 
     <button id="btnSaveGame" class="btn btn-primary" onclick="submitGame()">Αποθήκευση Παρτίδας</button>
@@ -593,11 +594,8 @@
       </div>
     </div>
 
-    <div class="row between" style="margin-bottom:8px;">
-      <div class="muted" style="margin:0;">
-        Πάτα πάνω σε έναν παίκτη για να τον αλλάξεις μεταξύ: <strong>Ομάδα 1 → Ομάδα 2 → Εκτός</strong>.
-      </div>
-      <button class="btn btn-secondary btn-sm" type="button" onclick="openAddPlayerFromEditTeams()">+ Νέος παίκτης</button>
+    <div class="muted" style="margin-bottom:8px;">
+      Πάτα πάνω σε έναν παίκτη για να τον αλλάξεις μεταξύ: <strong>Ομάδα 1 → Ομάδα 2 → Εκτός</strong>.
     </div>
     <div id="editTeamsList" class="chips" style="margin-bottom:14px;"></div>
 
@@ -821,7 +819,7 @@
 
     const add = document.createElement('div');
     add.className = 'chip chip-add';
-    add.textContent = '+ Προσθήκη παίκτη';
+    add.textContent = '+ Προσθήκη';
     add.onclick = () => openAddPlayerModal(false);
     el.appendChild(add);
 
@@ -1304,6 +1302,12 @@
       };
       el.appendChild(c);
     });
+
+    const add = document.createElement('div');
+    add.className = 'chip chip-add';
+    add.textContent = '+ Προσθήκη';
+    add.onclick = () => openAddPlayerFromEditTeams();
+    el.appendChild(add);
   }
 
   async function submitEditTeams() {
