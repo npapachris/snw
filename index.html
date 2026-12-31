@@ -688,6 +688,12 @@
       <button class="btn btn-secondary" style="flex:1;" onclick="closeEditTeamsModal()">Ακύρωση</button>
       <button id="btnSaveTeams" class="btn btn-primary" style="flex:1;" onclick="submitEditTeams()">Αποθήκευση</button>
     </div>
+
+    <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
+      <button id="btnDeleteMatch" type="button" class="btn btn-danger" style="width:100%;" onclick="submitDeleteMatch()">
+        🗑 Διαγραφή Παιχνιδιού
+      </button>
+    </div>
   </div>
 </div>
 
@@ -1455,6 +1461,36 @@
       closeEditTeamsModal();
       renderMatchOverview();
       showMsg('matchMsg', 'Οι ομάδες ενημερώθηκαν.', 'ok');
+    } catch (err) {
+      showMsg('editTeamsMsg', err.message, 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  async function submitDeleteMatch() {
+    const m = state && state.currentMatch;
+    if (!m) return;
+
+    const firstConfirm = confirm(
+      `Να διαγραφεί οριστικά το παιχνίδι (${state.dateLabel}) μαζί με όλες τις παρτίδες του;`
+    );
+    if (!firstConfirm) return;
+
+    const pin = askPinIfClosed();
+    if (pin === null) return;
+
+    clearMsg('editTeamsMsg');
+    const btn = document.getElementById('btnDeleteMatch');
+    btn.disabled = true;
+    try {
+      state = await apiCall('deleteMatch', { matchId: m.matchId, pin });
+      closeEditTeamsModal();
+      justCreatedRandom = false;
+      renderAfterLoad();
+      if (state.currentMatch) {
+        showMsg('matchMsg', 'Το παιχνίδι διαγράφηκε.', 'ok');
+      }
     } catch (err) {
       showMsg('editTeamsMsg', err.message, 'error');
     } finally {
