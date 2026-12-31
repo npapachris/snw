@@ -98,7 +98,7 @@
       justify-items: center;
       vertical-align: baseline;
       color: inherit;
-      margin-left: 0.14em; /* Σπρώχνει ολόκληρο το M/W πιο δεξιά */
+      margin-left: 0.14em;
       margin-right: 0.03em;
     }
     .mw-letter {
@@ -593,8 +593,11 @@
       </div>
     </div>
 
-    <div class="muted" style="margin-bottom:8px;">
-      Πάτα πάνω σε έναν παίκτη για να τον αλλάξεις μεταξύ: <strong>Ομάδα 1 → Ομάδα 2 → Εκτός</strong>.
+    <div class="row between" style="margin-bottom:8px;">
+      <div class="muted" style="margin:0;">
+        Πάτα πάνω σε έναν παίκτη για να τον αλλάξεις μεταξύ: <strong>Ομάδα 1 → Ομάδα 2 → Εκτός</strong>.
+      </div>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="openAddPlayerFromEditTeams()">+ Νέος παίκτης</button>
     </div>
     <div id="editTeamsList" class="chips" style="margin-bottom:14px;"></div>
 
@@ -631,6 +634,7 @@
   let editingGameId = null;
   let expectedGameNo = null;
   let modalAssignToMatch = false;
+  let modalAssignToEditTeams = false;
   let justCreatedRandom = false;
   let editTeamMap = {};
   let mwTimer = null;
@@ -1154,6 +1158,7 @@
   /* ---- Add Player Modal ---- */
   function openAddPlayerModal(assignToMatch, defaultTeam = 'A') {
     modalAssignToMatch = assignToMatch;
+    modalAssignToEditTeams = false;
     document.getElementById('mpName').value = '';
     clearMsg('modalMsg');
     const wrap = document.getElementById('mpTeamWrap');
@@ -1169,7 +1174,26 @@
     document.getElementById('playerModal').classList.remove('hidden');
   }
 
+  function openAddPlayerFromEditTeams() {
+    modalAssignToMatch = false;
+    modalAssignToEditTeams = true;
+    document.getElementById('mpName').value = '';
+    clearMsg('modalMsg');
+
+    const wrap = document.getElementById('mpTeamWrap');
+    wrap.classList.remove('hidden');
+    const sel = document.getElementById('mpTeam');
+    const nameA = document.getElementById('etNameA').value.trim() || state.currentMatch.teamAName;
+    const nameB = document.getElementById('etNameB').value.trim() || state.currentMatch.teamBName;
+    sel.options[0].text = nameA;
+    sel.options[1].text = nameB;
+    sel.value = 'A';
+
+    document.getElementById('playerModal').classList.remove('hidden');
+  }
+
   function closePlayerModal() {
+    modalAssignToEditTeams = false;
     document.getElementById('playerModal').classList.add('hidden');
   }
 
@@ -1194,17 +1218,31 @@
     if (pin === null) return;
 
     const gender = document.getElementById('mpGender').value;
-    const team = modalAssignToMatch ? document.getElementById('mpTeam').value : '';
+    const teamToAssign = (modalAssignToMatch || modalAssignToEditTeams)
+      ? document.getElementById('mpTeam').value
+      : '';
     const matchId = modalAssignToMatch && state.currentMatch ? state.currentMatch.matchId : '';
     const btn = document.getElementById('btnAddPlayerSubmit');
     btn.disabled = true;
     try {
-      state = await apiCall('addPlayer', { name, gender, assignToTeam: team, matchId, pin });
+      state = await apiCall('addPlayer', {
+        name,
+        gender,
+        assignToTeam: modalAssignToMatch ? teamToAssign : '',
+        matchId,
+        pin
+      });
+      const assignedTeam = teamToAssign;
+      const fromEditTeams = modalAssignToEditTeams;
       closePlayerModal();
+
       if (modalAssignToMatch) {
-        if (team === 'A' && selA.length < 2 && !selA.includes(name)) selA.push(name);
-        if (team === 'B' && selB.length < 2 && !selB.includes(name)) selB.push(name);
+        if (assignedTeam === 'A' && selA.length < 2 && !selA.includes(name)) selA.push(name);
+        if (assignedTeam === 'B' && selB.length < 2 && !selB.includes(name)) selB.push(name);
         renderGameChips();
+      } else if (fromEditTeams) {
+        editTeamMap[name] = (assignedTeam === 'B') ? 'B' : 'A';
+        renderEditTeamsChips();
       } else {
         if (name && !createSelected.includes(name)) {
           createSelected.push(name);
