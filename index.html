@@ -214,6 +214,7 @@
       align-items: center;
       justify-content: center;
       white-space: nowrap;
+      font-size: 0.74rem;
     }
     .row { display: flex; gap: 8px; align-items: center; }
     .between { justify-content: space-between; }
@@ -293,6 +294,55 @@
       font-size: 1rem;
       background: #fff;
     }
+    input::placeholder {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .hint-inline {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .score-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .score-col {
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fff;
+    }
+    .score-col.a { border-color: var(--teamA); background: var(--teamA-soft); }
+    .score-col.b { border-color: var(--teamB); background: var(--teamB-soft); }
+    .score-col-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .score-col.a .score-col-title { color: var(--teamA); }
+    .score-col.b .score-col-title { color: var(--teamB); }
+    .score-col-pair {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 2px 0 10px;
+    }
+    .score-col .field { margin-bottom: 8px; }
+    .score-col .field:last-of-type { margin-bottom: 0; }
+    .score-col-total {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(15,23,42,0.12);
+      font-size: 0.9rem;
+      font-weight: 800;
+      text-align: left;
+    }
+    .score-col.a .score-col-total { color: var(--teamA); }
+    .score-col.b .score-col-total { color: var(--teamB); }
 
     .msg { padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 10px; font-weight: 600; display: none; }
     .msg.error { background: #fee2e2; color: var(--danger); display: block; }
@@ -467,7 +517,7 @@
         </div>
       </div>
       <div class="row">
-        <button id="btnCloseOrBack" class="btn btn-secondary btn-sm" onclick="handleMatchHeaderAction()">Κλείσιμο</button>
+        <button id="btnCloseOrBack" class="btn btn-secondary btn-sm" onclick="handleMatchHeaderAction()">Ολοκλήρωση<br>παιχνιδιού</button>
         <button class="icon-btn" onclick="refreshCurrentMatch()" title="Ανανέωση">↻</button>
       </div>
     </div>
@@ -522,38 +572,74 @@
 
     <div class="card">
       <div style="font-weight:800; margin-bottom:6px;">1. Επιλογή Ζευγαριών</div>
-      <div style="font-size:0.8rem; font-weight:700; color:var(--teamA);" id="formLabelA">Α (2 παίκτες)</div>
+      <div style="font-size:0.8rem; font-weight:700; color:var(--teamA);" id="formLabelA">Α <span class="hint-inline">(επίλεξε 2)</span></div>
       <div id="chipsTeamA" class="chips"></div>
-      <div style="font-size:0.8rem; font-weight:700; color:var(--teamB); margin-top:10px;" id="formLabelB">Β (2 παίκτες)</div>
+      <div style="font-size:0.8rem; font-weight:700; color:var(--teamB); margin-top:10px;" id="formLabelB">Β <span class="hint-inline">(επίλεξε 2)</span></div>
       <div id="chipsTeamB" class="chips"></div>
     </div>
 
     <div class="card">
       <div style="font-weight:800; margin-bottom:8px;">2. Σκορ Παρτίδας</div>
-      <div class="inputs-grid">
-        <div>
-          <label style="color:var(--teamA);" id="lblBirA">Α - Μπιρίμπες (×100)</label>
-          <input type="number" step="100" id="inBirA" oninput="updateGamePreview()">
+
+      <!-- Διάταξη 2 στηλών όταν επιλεγούν και τα 2 ζευγάρια -->
+      <div id="scorePairCols" class="score-cols hidden">
+        <div class="score-col a">
+          <div class="score-col-title" id="colTitleA">Α</div>
+          <div class="score-col-pair" id="colPairA"></div>
+          <div class="field">
+            <label>Μπιρίμπες</label>
+            <input type="number" step="100" id="colBirA" oninput="syncScoreInputs('col', 'A')">
+          </div>
+          <div class="field">
+            <label>Φύλλα</label>
+            <input type="number" step="10" id="colFylA" oninput="syncScoreInputs('col', 'A')">
+          </div>
+          <div class="score-col-total">Σύνολο: <span id="colPrevA">0</span></div>
         </div>
-        <div>
-          <label style="color:var(--teamB);" id="lblBirB">Β - Μπιρίμπες (×100)</label>
-          <input type="number" step="100" id="inBirB" oninput="updateGamePreview()">
-        </div>
-        <div>
-          <label style="color:var(--teamA);" id="lblFylA">Α - Φύλλα (×10)</label>
-          <input type="number" step="10" id="inFylA" oninput="updateGamePreview()">
-        </div>
-        <div>
-          <label style="color:var(--teamB);" id="lblFylB">Β - Φύλλα (×10)</label>
-          <input type="number" step="10" id="inFylB" oninput="updateGamePreview()">
+
+        <div class="score-col b">
+          <div class="score-col-title" id="colTitleB">Β</div>
+          <div class="score-col-pair" id="colPairB"></div>
+          <div class="field">
+            <label>Μπιρίμπες</label>
+            <input type="number" step="100" id="colBirB" oninput="syncScoreInputs('col', 'B')">
+          </div>
+          <div class="field">
+            <label>Φύλλα</label>
+            <input type="number" step="10" id="colFylB" oninput="syncScoreInputs('col', 'B')">
+          </div>
+          <div class="score-col-total">Σύνολο: <span id="colPrevB">0</span></div>
         </div>
       </div>
-      <div class="row between" style="font-weight:800; font-size:0.9rem; margin-bottom:10px;">
-        <span style="color:var(--teamA);">Σύνολο: <span id="prevA">0</span></span>
-        <span style="color:var(--teamB);">Σύνολο: <span id="prevB">0</span></span>
+
+      <!-- Κλασική διάταξη πριν ολοκληρωθεί η επιλογή ζευγαριών -->
+      <div id="scoreClassicGrid">
+        <div class="inputs-grid">
+          <div>
+            <label style="color:var(--teamA);" id="lblBirA">Α - Μπιρίμπες (×100)</label>
+            <input type="number" step="100" id="inBirA" oninput="syncScoreInputs('classic', 'A')">
+          </div>
+          <div>
+            <label style="color:var(--teamB);" id="lblBirB">Β - Μπιρίμπες (×100)</label>
+            <input type="number" step="100" id="inBirB" oninput="syncScoreInputs('classic', 'B')">
+          </div>
+          <div>
+            <label style="color:var(--teamA);" id="lblFylA">Α - Φύλλα (×10)</label>
+            <input type="number" step="10" id="inFylA" oninput="syncScoreInputs('classic', 'A')">
+          </div>
+          <div>
+            <label style="color:var(--teamB);" id="lblFylB">Β - Φύλλα (×10)</label>
+            <input type="number" step="10" id="inFylB" oninput="syncScoreInputs('classic', 'B')">
+          </div>
+        </div>
+        <div class="row between" style="font-weight:800; font-size:0.9rem; margin-bottom:10px;">
+          <span style="color:var(--teamA);">Σύνολο: <span id="prevA">0</span></span>
+          <span style="color:var(--teamB);">Σύνολο: <span id="prevB">0</span></span>
+        </div>
       </div>
+
       <label>Σημείωση (προαιρετικά)</label>
-      <input type="text" id="inNotes" placeholder="π.χ. Όλα τα μπαλαντερ στην ομάδα...">
+      <input type="text" id="inNotes" placeholder="π.χ. Όλα τα μπαλαντέρ στην ομάδα...">
     </div>
 
     <button id="btnSaveGame" class="btn btn-primary" onclick="submitGame()">Αποθήκευση Παρτίδας</button>
@@ -933,6 +1019,7 @@
 
     const hdrBtn = document.getElementById('btnCloseOrBack');
     hdrBtn.innerHTML = m.status === 'CLOSED' ? '‹ Αρχική' : 'Ολοκλήρωση<br>παιχνιδιού';
+
     document.getElementById('scoreLabelA').textContent = m.teamAName;
     document.getElementById('scoreLabelB').textContent = m.teamBName;
     document.getElementById('scoreValA').textContent = t.teamA.toLocaleString('el-GR');
@@ -1011,12 +1098,16 @@
     document.getElementById('inFylA').value = '';
     document.getElementById('inBirB').value = '';
     document.getElementById('inFylB').value = '';
+    document.getElementById('colBirA').value = '';
+    document.getElementById('colFylA').value = '';
+    document.getElementById('colBirB').value = '';
+    document.getElementById('colFylB').value = '';
     document.getElementById('inNotes').value = '';
     document.getElementById('gameFormTitle').textContent = `Νέα Παρτίδα #${expectedGameNo}`;
     document.getElementById('btnSaveGame').textContent = 'Αποθήκευση Παρτίδας';
     setupGameFormLabels();
-    updateGamePreview();
     renderGameChips();
+    updateGamePreview();
     clearMsg('gameMsg');
     showView('viewGameForm');
   }
@@ -1033,12 +1124,16 @@
     document.getElementById('inFylA').value = g.teamAFylla;
     document.getElementById('inBirB').value = g.teamBBiribes;
     document.getElementById('inFylB').value = g.teamBFylla;
+    document.getElementById('colBirA').value = g.teamABiribes;
+    document.getElementById('colFylA').value = g.teamAFylla;
+    document.getElementById('colBirB').value = g.teamBBiribes;
+    document.getElementById('colFylB').value = g.teamBFylla;
     document.getElementById('inNotes').value = g.notes || '';
     document.getElementById('gameFormTitle').textContent = `Επεξεργασία #${g.gameNo}`;
     document.getElementById('btnSaveGame').textContent = 'Ενημέρωση Παρτίδας';
     setupGameFormLabels();
-    updateGamePreview();
     renderGameChips();
+    updateGamePreview();
     clearMsg('gameMsg');
     showView('viewGameForm');
   }
@@ -1046,12 +1141,14 @@
   function setupGameFormLabels() {
     const m = state.currentMatch;
     document.getElementById('gameFormDate').textContent = state.dateLabel;
-    document.getElementById('formLabelA').textContent = `${m.teamAName} (επίλεξε 2)`;
-    document.getElementById('formLabelB').textContent = `${m.teamBName} (επίλεξε 2)`;
+    document.getElementById('formLabelA').innerHTML = `${m.teamAName} <span class="hint-inline">(επίλεξε 2)</span>`;
+    document.getElementById('formLabelB').innerHTML = `${m.teamBName} <span class="hint-inline">(επίλεξε 2)</span>`;
     document.getElementById('lblBirA').textContent = `${m.teamAName} - Μπιρίμπες (×100)`;
     document.getElementById('lblFylA').textContent = `${m.teamAName} - Φύλλα (×10)`;
     document.getElementById('lblBirB').textContent = `${m.teamBName} - Μπιρίμπες (×100)`;
     document.getElementById('lblFylB').textContent = `${m.teamBName} - Φύλλα (×10)`;
+    document.getElementById('colTitleA').textContent = m.teamAName;
+    document.getElementById('colTitleB').textContent = m.teamBName;
   }
 
   function renderGameChips() {
@@ -1100,13 +1197,45 @@
     addB.textContent = '+ Προσθήκη';
     addB.onclick = () => openAddPlayerModal(true, 'B');
     elB.appendChild(addB);
+
+    updateGamePreview();
+  }
+
+  function syncScoreInputs(source, team) {
+    if (team === 'A') {
+      const birEl = document.getElementById(source === 'col' ? 'colBirA' : 'inBirA');
+      const fylEl = document.getElementById(source === 'col' ? 'colFylA' : 'inFylA');
+      document.getElementById(source === 'col' ? 'inBirA' : 'colBirA').value = birEl.value;
+      document.getElementById(source === 'col' ? 'inFylA' : 'colFylA').value = fylEl.value;
+    } else {
+      const birEl = document.getElementById(source === 'col' ? 'colBirB' : 'inBirB');
+      const fylEl = document.getElementById(source === 'col' ? 'colFylB' : 'inFylB');
+      document.getElementById(source === 'col' ? 'inBirB' : 'colBirB').value = birEl.value;
+      document.getElementById(source === 'col' ? 'inFylB' : 'colFylB').value = fylEl.value;
+    }
+    updateGamePreview();
   }
 
   function updateGamePreview() {
+    const pairsReady = selA.length === 2 && selB.length === 2;
+    document.getElementById('scorePairCols').classList.toggle('hidden', !pairsReady);
+    document.getElementById('scoreClassicGrid').classList.toggle('hidden', pairsReady);
+
+    if (pairsReady) {
+      document.getElementById('colPairA').textContent = `${selA[0]} - ${selA[1]}`;
+      document.getElementById('colPairB').textContent = `${selB[0]} - ${selB[1]}`;
+      document.getElementById('colBirA').value = document.getElementById('inBirA').value;
+      document.getElementById('colFylA').value = document.getElementById('inFylA').value;
+      document.getElementById('colBirB').value = document.getElementById('inBirB').value;
+      document.getElementById('colFylB').value = document.getElementById('inFylB').value;
+    }
+
     const a = (Number(document.getElementById('inBirA').value) || 0) + (Number(document.getElementById('inFylA').value) || 0);
     const b = (Number(document.getElementById('inBirB').value) || 0) + (Number(document.getElementById('inFylB').value) || 0);
     document.getElementById('prevA').textContent = a;
     document.getElementById('prevB').textContent = b;
+    document.getElementById('colPrevA').textContent = a;
+    document.getElementById('colPrevB').textContent = b;
   }
 
   function cancelGameForm() {
