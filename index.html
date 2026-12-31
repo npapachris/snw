@@ -98,6 +98,7 @@
       justify-items: center;
       vertical-align: baseline;
       color: inherit;
+      margin-left: 0.14em; /* Σπρώχνει ολόκληρο το M/W πιο δεξιά */
       margin-right: 0.03em;
     }
     .mw-letter {
@@ -109,7 +110,7 @@
     }
     .mw-letter.m {
       color: #d90000;
-      transform: translateX(0.06em);
+      transform: none;
     }
     .mw-letter.w {
       color: inherit;
@@ -118,7 +119,7 @@
     }
     .word-morph.is-wood .mw-letter.m {
       opacity: 0;
-      transform: translateX(0.06em) scaleX(-1) rotate(8deg);
+      transform: scaleX(-1) rotate(8deg);
     }
     .word-morph.is-wood .mw-letter.w {
       opacity: 1;
