@@ -330,9 +330,16 @@
       font-weight: 600;
       color: var(--text);
       margin: 2px 0 10px;
+      min-height: 1.1em;
     }
     .score-col .field { margin-bottom: 8px; }
     .score-col .field:last-of-type { margin-bottom: 0; }
+    .score-col input:disabled {
+      background: #f1f5f9;
+      color: var(--muted);
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
     .score-col-total {
       margin-top: 10px;
       padding-top: 8px;
@@ -343,6 +350,13 @@
     }
     .score-col.a .score-col-total { color: var(--teamA); }
     .score-col.b .score-col-total { color: var(--teamB); }
+    .score-col-hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 6px;
+      font-weight: 600;
+      min-height: 1em;
+    }
 
     .msg { padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 10px; font-weight: 600; display: none; }
     .msg.error { background: #fee2e2; color: var(--danger); display: block; }
@@ -581,20 +595,20 @@
     <div class="card">
       <div style="font-weight:800; margin-bottom:8px;">2. Σκορ Παρτίδας</div>
 
-      <!-- Διάταξη 2 στηλών όταν επιλεγούν και τα 2 ζευγάρια -->
-      <div id="scorePairCols" class="score-cols hidden">
+      <div id="scorePairCols" class="score-cols">
         <div class="score-col a">
           <div class="score-col-title" id="colTitleA">Α</div>
           <div class="score-col-pair" id="colPairA"></div>
           <div class="field">
             <label>Μπιρίμπες</label>
-            <input type="number" step="100" id="colBirA" oninput="syncScoreInputs('col', 'A')">
+            <input type="number" step="100" id="colBirA" disabled oninput="updateGamePreview()">
           </div>
           <div class="field">
             <label>Φύλλα</label>
-            <input type="number" step="10" id="colFylA" oninput="syncScoreInputs('col', 'A')">
+            <input type="number" step="10" id="colFylA" disabled oninput="updateGamePreview()">
           </div>
           <div class="score-col-total">Σύνολο: <span id="colPrevA">0</span></div>
+          <div class="score-col-hint" id="colHintA"></div>
         </div>
 
         <div class="score-col b">
@@ -602,39 +616,14 @@
           <div class="score-col-pair" id="colPairB"></div>
           <div class="field">
             <label>Μπιρίμπες</label>
-            <input type="number" step="100" id="colBirB" oninput="syncScoreInputs('col', 'B')">
+            <input type="number" step="100" id="colBirB" disabled oninput="updateGamePreview()">
           </div>
           <div class="field">
             <label>Φύλλα</label>
-            <input type="number" step="10" id="colFylB" oninput="syncScoreInputs('col', 'B')">
+            <input type="number" step="10" id="colFylB" disabled oninput="updateGamePreview()">
           </div>
           <div class="score-col-total">Σύνολο: <span id="colPrevB">0</span></div>
-        </div>
-      </div>
-
-      <!-- Κλασική διάταξη πριν ολοκληρωθεί η επιλογή ζευγαριών -->
-      <div id="scoreClassicGrid">
-        <div class="inputs-grid">
-          <div>
-            <label style="color:var(--teamA);" id="lblBirA">Α - Μπιρίμπες (×100)</label>
-            <input type="number" step="100" id="inBirA" oninput="syncScoreInputs('classic', 'A')">
-          </div>
-          <div>
-            <label style="color:var(--teamB);" id="lblBirB">Β - Μπιρίμπες (×100)</label>
-            <input type="number" step="100" id="inBirB" oninput="syncScoreInputs('classic', 'B')">
-          </div>
-          <div>
-            <label style="color:var(--teamA);" id="lblFylA">Α - Φύλλα (×10)</label>
-            <input type="number" step="10" id="inFylA" oninput="syncScoreInputs('classic', 'A')">
-          </div>
-          <div>
-            <label style="color:var(--teamB);" id="lblFylB">Β - Φύλλα (×10)</label>
-            <input type="number" step="10" id="inFylB" oninput="syncScoreInputs('classic', 'B')">
-          </div>
-        </div>
-        <div class="row between" style="font-weight:800; font-size:0.9rem; margin-bottom:10px;">
-          <span style="color:var(--teamA);">Σύνολο: <span id="prevA">0</span></span>
-          <span style="color:var(--teamB);">Σύνολο: <span id="prevB">0</span></span>
+          <div class="score-col-hint" id="colHintB"></div>
         </div>
       </div>
 
@@ -722,7 +711,7 @@
   let state = null;
   let createSelected = [];
   let createMode = 'random';
-  let manualTeamMap = {}; // { 'Μάριος': 'A' | 'B' | 'NONE' }
+  let manualTeamMap = {};
   let selA = [];
   let selB = [];
   let editingGameId = null;
@@ -1094,10 +1083,6 @@
     justCreatedRandom = false;
     selA = [];
     selB = [];
-    document.getElementById('inBirA').value = '';
-    document.getElementById('inFylA').value = '';
-    document.getElementById('inBirB').value = '';
-    document.getElementById('inFylB').value = '';
     document.getElementById('colBirA').value = '';
     document.getElementById('colFylA').value = '';
     document.getElementById('colBirB').value = '';
@@ -1120,10 +1105,6 @@
     justCreatedRandom = false;
     selA = [g.teamAP1, g.teamAP2];
     selB = [g.teamBP1, g.teamBP2];
-    document.getElementById('inBirA').value = g.teamABiribes;
-    document.getElementById('inFylA').value = g.teamAFylla;
-    document.getElementById('inBirB').value = g.teamBBiribes;
-    document.getElementById('inFylB').value = g.teamBFylla;
     document.getElementById('colBirA').value = g.teamABiribes;
     document.getElementById('colFylA').value = g.teamAFylla;
     document.getElementById('colBirB').value = g.teamBBiribes;
@@ -1143,10 +1124,6 @@
     document.getElementById('gameFormDate').textContent = state.dateLabel;
     document.getElementById('formLabelA').innerHTML = `${m.teamAName} <span class="hint-inline">(επίλεξε 2)</span>`;
     document.getElementById('formLabelB').innerHTML = `${m.teamBName} <span class="hint-inline">(επίλεξε 2)</span>`;
-    document.getElementById('lblBirA').textContent = `${m.teamAName} - Μπιρίμπες (×100)`;
-    document.getElementById('lblFylA').textContent = `${m.teamAName} - Φύλλα (×10)`;
-    document.getElementById('lblBirB').textContent = `${m.teamBName} - Μπιρίμπες (×100)`;
-    document.getElementById('lblFylB').textContent = `${m.teamBName} - Φύλλα (×10)`;
     document.getElementById('colTitleA').textContent = m.teamAName;
     document.getElementById('colTitleB').textContent = m.teamBName;
   }
@@ -1168,6 +1145,7 @@
         if (selA.includes(name)) selA = selA.filter(n => n !== name);
         else { if (selA.length >= 2) selA.shift(); selA.push(name); }
         renderGameChips();
+        updateGamePreview();
       };
       elA.appendChild(c);
     });
@@ -1188,6 +1166,7 @@
         if (selB.includes(name)) selB = selB.filter(n => n !== name);
         else { if (selB.length >= 2) selB.shift(); selB.push(name); }
         renderGameChips();
+        updateGamePreview();
       };
       elB.appendChild(c);
     });
@@ -1197,43 +1176,36 @@
     addB.textContent = '+ Προσθήκη';
     addB.onclick = () => openAddPlayerModal(true, 'B');
     elB.appendChild(addB);
-
-    updateGamePreview();
-  }
-
-  function syncScoreInputs(source, team) {
-    if (team === 'A') {
-      const birEl = document.getElementById(source === 'col' ? 'colBirA' : 'inBirA');
-      const fylEl = document.getElementById(source === 'col' ? 'colFylA' : 'inFylA');
-      document.getElementById(source === 'col' ? 'inBirA' : 'colBirA').value = birEl.value;
-      document.getElementById(source === 'col' ? 'inFylA' : 'colFylA').value = fylEl.value;
-    } else {
-      const birEl = document.getElementById(source === 'col' ? 'colBirB' : 'inBirB');
-      const fylEl = document.getElementById(source === 'col' ? 'colFylB' : 'inFylB');
-      document.getElementById(source === 'col' ? 'inBirB' : 'colBirB').value = birEl.value;
-      document.getElementById(source === 'col' ? 'inFylB' : 'colFylB').value = fylEl.value;
-    }
-    updateGamePreview();
   }
 
   function updateGamePreview() {
-    const pairsReady = selA.length === 2 && selB.length === 2;
-    document.getElementById('scorePairCols').classList.toggle('hidden', !pairsReady);
-    document.getElementById('scoreClassicGrid').classList.toggle('hidden', pairsReady);
+    const readyA = selA.length === 2;
+    const readyB = selB.length === 2;
 
-    if (pairsReady) {
-      document.getElementById('colPairA').textContent = `${selA[0]} - ${selA[1]}`;
-      document.getElementById('colPairB').textContent = `${selB[0]} - ${selB[1]}`;
-      document.getElementById('colBirA').value = document.getElementById('inBirA').value;
-      document.getElementById('colFylA').value = document.getElementById('inFylA').value;
-      document.getElementById('colBirB').value = document.getElementById('inBirB').value;
-      document.getElementById('colFylB').value = document.getElementById('inFylB').value;
-    }
+    const formatPair = (sel) => {
+      if (sel.length === 2) return `${sel[0]} - ${sel[1]}`;
+      if (sel.length === 1) return `${sel[0]} - ...`;
+      return '';
+    };
 
-    const a = (Number(document.getElementById('inBirA').value) || 0) + (Number(document.getElementById('inFylA').value) || 0);
-    const b = (Number(document.getElementById('inBirB').value) || 0) + (Number(document.getElementById('inFylB').value) || 0);
-    document.getElementById('prevA').textContent = a;
-    document.getElementById('prevB').textContent = b;
+    document.getElementById('colPairA').textContent = formatPair(selA);
+    document.getElementById('colPairB').textContent = formatPair(selB);
+
+    const birA = document.getElementById('colBirA');
+    const fylA = document.getElementById('colFylA');
+    const birB = document.getElementById('colBirB');
+    const fylB = document.getElementById('colFylB');
+
+    birA.disabled = !readyA;
+    fylA.disabled = !readyA;
+    birB.disabled = !readyB;
+    fylB.disabled = !readyB;
+
+    document.getElementById('colHintA').textContent = readyA ? '' : 'Επίλεξε 2 παίκτες στο 1';
+    document.getElementById('colHintB').textContent = readyB ? '' : 'Επίλεξε 2 παίκτες στο 1';
+
+    const a = (Number(birA.value) || 0) + (Number(fylA.value) || 0);
+    const b = (Number(birB.value) || 0) + (Number(fylB.value) || 0);
     document.getElementById('colPrevA').textContent = a;
     document.getElementById('colPrevB').textContent = b;
   }
@@ -1248,6 +1220,11 @@
     if (pin === null) return;
 
     clearMsg('gameMsg');
+    if (selA.length !== 2 || selB.length !== 2) {
+      showMsg('gameMsg', 'Επίλεξε 2 παίκτες από κάθε ομάδα πριν αποθηκεύσεις.', 'error');
+      return;
+    }
+
     const btn = document.getElementById('btnSaveGame');
     btn.disabled = true;
     const payload = {
@@ -1255,14 +1232,14 @@
       expectedGameNo: editingGameId ? null : expectedGameNo,
       matchId: state.currentMatch.matchId,
       pin,
-      teamAP1: selA[0] || '',
-      teamAP2: selA[1] || '',
-      teamBP1: selB[0] || '',
-      teamBP2: selB[1] || '',
-      teamABiribes: document.getElementById('inBirA').value,
-      teamAFylla: document.getElementById('inFylA').value,
-      teamBBiribes: document.getElementById('inBirB').value,
-      teamBFylla: document.getElementById('inFylB').value,
+      teamAP1: selA[0],
+      teamAP2: selA[1],
+      teamBP1: selB[0],
+      teamBP2: selB[1],
+      teamABiribes: document.getElementById('colBirA').value,
+      teamAFylla: document.getElementById('colFylA').value,
+      teamBBiribes: document.getElementById('colBirB').value,
+      teamBFylla: document.getElementById('colFylB').value,
       notes: document.getElementById('inNotes').value
     };
     try {
@@ -1376,6 +1353,7 @@
         if (assignedTeam === 'A' && selA.length < 2 && !selA.includes(name)) selA.push(name);
         if (assignedTeam === 'B' && selB.length < 2 && !selB.includes(name)) selB.push(name);
         renderGameChips();
+        updateGamePreview();
       } else if (fromEditTeams) {
         editTeamMap[name] = (assignedTeam === 'B') ? 'B' : 'A';
         renderEditTeamsChips();
