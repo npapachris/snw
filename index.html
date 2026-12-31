@@ -205,6 +205,16 @@
     .btn-secondary { background: #eef2f6; color: var(--text); }
     .btn-danger { background: #fee2e2; color: var(--danger); }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
+    #btnCloseOrBack {
+      height: 38px;
+      padding: 0 12px;
+      line-height: 1.1;
+      text-align: center;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
     .row { display: flex; gap: 8px; align-items: center; }
     .between { justify-content: space-between; }
 
@@ -922,8 +932,7 @@
     document.getElementById('closedBanner').classList.toggle('hidden', m.status !== 'CLOSED');
 
     const hdrBtn = document.getElementById('btnCloseOrBack');
-    hdrBtn.textContent = m.status === 'CLOSED' ? '‹ Αρχική' : 'Κλείσιμο';
-
+    hdrBtn.innerHTML = m.status === 'CLOSED' ? '‹ Αρχική' : 'Ολοκλήρωση<br>παιχνιδιού';
     document.getElementById('scoreLabelA').textContent = m.teamAName;
     document.getElementById('scoreLabelB').textContent = m.teamBName;
     document.getElementById('scoreValA').textContent = t.teamA.toLocaleString('el-GR');
