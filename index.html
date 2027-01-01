@@ -219,16 +219,30 @@
     .row { display: flex; gap: 8px; align-items: center; }
     .between { justify-content: space-between; }
 
-    /* History 2-line rows */
+    /* History 2-line rows as distinct cards */
+    #recentMatchesList {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
     .history-row {
       display: flex;
       flex-direction: column;
       gap: 4px;
-      padding: 11px 4px;
-      border-top: 1px solid var(--border);
+      padding: 11px 13px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
       cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
     }
-    .history-row:first-child { border-top: none; padding-top: 4px; }
+    .history-row:hover {
+      border-color: #cbd5e1;
+      background: #f1f5f9;
+    }
+    .history-row:active {
+      transform: scale(0.99);
+    }
     .history-line-1 {
       display: flex;
       align-items: center;
@@ -484,7 +498,7 @@
     </div>
 
     <div id="recentMatchesCard" class="card hidden">
-      <div style="font-size:0.85rem; font-weight:700; margin-bottom:8px;">Ιστορικό Παιχνιδιών</div>
+      <div style="font-size:0.85rem; font-weight:700; margin-bottom:10px;">Ιστορικό Παιχνιδιών</div>
       <div id="recentMatchesList"></div>
     </div>
   </div>
