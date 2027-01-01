@@ -219,6 +219,35 @@
     .row { display: flex; gap: 8px; align-items: center; }
     .between { justify-content: space-between; }
 
+    /* History 2-line rows */
+    .history-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 11px 4px;
+      border-top: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .history-row:first-child { border-top: none; padding-top: 4px; }
+    .history-line-1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+    .history-line-2 {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .history-arrow {
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
     .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0 4px; }
     .chip {
       padding: 8px 13px;
@@ -230,7 +259,6 @@
       cursor: pointer;
     }
 
-    /* Core (πρώτοι 12): unchecked λευκοί με #0056B8 γράμματα, checked ανάποδα */
     .chip.core-player {
       background: #ffffff;
       color: var(--core-blue);
@@ -242,7 +270,6 @@
       border-color: var(--core-blue);
     }
 
-    /* Guests: unchecked λευκοί με γκρι γράμματα, checked ανάποδα */
     .chip.guest-player {
       background: #ffffff;
       color: var(--guest-gray);
@@ -254,7 +281,6 @@
       border-color: var(--guest-gray);
     }
 
-    /* Επιλογή ομάδας (σε Νέα Παρτίδα / Επεξεργασία Ομάδων / Κατ' επιλογήν) */
     .chip.sel-a { background: var(--teamA); color: #fff; border-color: var(--teamA); }
     .chip.sel-b { background: var(--teamB); color: #fff; border-color: var(--teamB); }
     .chip-add { border-style: dashed; color: var(--muted); }
@@ -278,9 +304,19 @@
       text-align: center;
       cursor: pointer;
       background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
     }
     .mode-card.active { border-color: var(--teamA); background: var(--teamA-soft); }
-    .mode-icon { font-size: 1.35rem; margin-bottom: 4px; }
+    .mode-icon-img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      display: block;
+      margin-bottom: 6px;
+    }
     .mode-title { font-size: 0.78rem; font-weight: 700; line-height: 1.2; }
     .mode-desc { font-size: 0.66rem; color: var(--muted); margin-top: 2px; }
 
@@ -448,7 +484,7 @@
     </div>
 
     <div id="recentMatchesCard" class="card hidden">
-      <div style="font-size:0.85rem; font-weight:700; margin-bottom:8px;">Παλαιότερα Παιχνίδια</div>
+      <div style="font-size:0.85rem; font-weight:700; margin-bottom:8px;">Ιστορικό Παιχνιδιών</div>
       <div id="recentMatchesList"></div>
     </div>
   </div>
@@ -477,23 +513,22 @@
       <div class="muted" style="margin-top:2px;">Οι ομάδες μένουν σταθερές για όλη τη βραδιά</div>
       <div class="mode-grid">
         <div id="modeRandom" class="mode-card active" onclick="setMode('random')">
-          <div class="mode-icon">🔀</div>
+          <img src="mode-random.png" alt="Τυχαία Κλήρωση" class="mode-icon-img">
           <div class="mode-title">Τυχαία Κλήρωση</div>
           <div class="mode-desc">Τυχαίες ομάδες</div>
         </div>
         <div id="modeGender" class="mode-card" onclick="setMode('gender')">
-          <div class="mode-icon">👥</div>
+          <img src="mode-gender.png" alt="Αγόρια - Κορίτσια" class="mode-icon-img">
           <div class="mode-title">Αγόρια - Κορίτσια</div>
           <div class="mode-desc">Κλασικό ντέρμπι</div>
         </div>
         <div id="modeManual" class="mode-card" onclick="setMode('manual')">
-          <div class="mode-icon">✋</div>
+          <img src="mode-manual.png" alt="Κατ' επιλογήν" class="mode-icon-img">
           <div class="mode-title">Κατ' επιλογήν</div>
           <div class="mode-desc">Ορισμός από σένα</div>
         </div>
       </div>
 
-      <!-- Εμφανίζεται μόνο στο "Κατ' επιλογήν" -->
       <div id="manualTeamsWrap" class="hidden" style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
         <div class="muted" style="margin-bottom:6px;">
           Πάτα πάνω σε κάθε παρόντα παίκτη για να τον βάλεις: <strong>Ομάδα 1 → Ομάδα 2 → Εκτός</strong>.
@@ -567,6 +602,12 @@
 
     <div style="font-weight:800; margin-bottom:8px;">Παρτίδες <span class="muted" id="gamesCountTitle"></span></div>
     <div id="gamesList"></div>
+
+    <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border);">
+      <button id="btnDeleteMatch" type="button" class="btn btn-danger" style="width:100%;" onclick="submitDeleteMatch()">
+        🗑 Διαγραφή Παιχνιδιού
+      </button>
+    </div>
   </div>
 
   <!-- 4. ΝΕΑ / ΕΠΕΞΕΡΓΑΣΙΑ ΠΑΡΤΙΔΑΣ -->
@@ -688,12 +729,6 @@
       <button class="btn btn-secondary" style="flex:1;" onclick="closeEditTeamsModal()">Ακύρωση</button>
       <button id="btnSaveTeams" class="btn btn-primary" style="flex:1;" onclick="submitEditTeams()">Αποθήκευση</button>
     </div>
-
-    <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
-      <button id="btnDeleteMatch" type="button" class="btn btn-danger" style="width:100%;" onclick="submitDeleteMatch()">
-        🗑 Διαγραφή Παιχνιδιού
-      </button>
-    </div>
   </div>
 </div>
 
@@ -765,6 +800,19 @@
       return pin.trim();
     }
     return '';
+  }
+
+  function askPinAlways(message = 'Δώσε το PIN για να συνεχίσεις:') {
+    const pin = prompt(message);
+    if (pin === null) return null;
+    return pin.trim();
+  }
+
+  function formatFullDateFromShort(dateShort, fallbackDate) {
+    if (fallbackDate && /^\d{2}\/\d{2}\/\d{4}$/.test(fallbackDate)) return fallbackDate;
+    if (dateShort && /^\d{2}\/\d{2}\/\d{4}$/.test(dateShort)) return dateShort;
+    const yr = (state && state.logicalDate) ? String(state.logicalDate).slice(0, 4) : String(new Date().getFullYear());
+    return dateShort ? `${dateShort}/${yr}` : '';
   }
 
   function isExtraPlayer(name) {
@@ -842,11 +890,31 @@
       if (state.recentMatches && state.recentMatches.length) {
         rc.classList.remove('hidden');
         rl.innerHTML = state.recentMatches.map(m => {
-          const leader = m.diff > 0 ? `${m.teamAName} +${m.diff}` : (m.diff < 0 ? `${m.teamBName} +${Math.abs(m.diff)}` : 'Ισοπαλία');
-          return `<div class="row between" onclick="openSavedMatch('${m.matchId}')" style="padding:10px 4px; border-top:1px solid var(--border); font-size:0.86rem; cursor:pointer;">
-            <span><strong>${m.dateShort}</strong> · ${m.modeLabel} <span class="muted">(${m.count})</span></span>
-            <span class="muted">${leader} ›</span>
-          </div>`;
+          const dateFull = formatFullDateFromShort(m.dateShort, m.dateFull);
+          const count = Number(m.count || 0);
+          const gamesWord = count === 1 ? 'παρτίδα' : 'παρτίδες';
+          const scoreA = Number(m.teamATotal || 0);
+          const scoreB = Number(m.teamBTotal || 0);
+          const fmtA = scoreA.toLocaleString('el-GR');
+          const fmtB = scoreB.toLocaleString('el-GR');
+          const scoreStr = scoreA > scoreB
+            ? `<strong>${fmtA}</strong> – ${fmtB}`
+            : (scoreB > scoreA ? `${fmtA} – <strong>${fmtB}</strong>` : `${fmtA} – ${fmtB}`);
+          const winsA = Number(m.winsA || 0);
+          const winsB = Number(m.winsB || 0);
+          const line2 = count === 0
+            ? '0 παρτίδες'
+            : `${scoreStr} · νίκες ${winsA}–${winsB}`;
+
+          return `
+            <div class="history-row" onclick="openSavedMatch('${m.matchId}')">
+              <div class="history-line-1">
+                <span><strong>${dateFull}</strong> · ${m.modeLabel} · ${count} ${gamesWord}</span>
+                <span class="history-arrow">›</span>
+              </div>
+              <div class="history-line-2">${line2}</div>
+            </div>
+          `;
         }).join('');
       } else {
         rc.classList.add('hidden');
@@ -1071,7 +1139,7 @@
       loadState();
       return;
     }
-    if (!confirm('Να κλείσει το τρέχον παιχνίδι; (Θα μπορείς να το δεις ή να το επεξεργαστείς με PIN από τα Παλαιότερα Παιχνίδια.)')) return;
+    if (!confirm('Να κλείσει το τρέχον παιχνίδι; (Θα μπορείς να το δεις ή να το επεξεργαστείς με PIN από το Ιστορικό Παιχνιδιών.)')) return;
     showView('loading');
     try {
       state = await apiCall('closeMatch', { matchId: m.matchId });
@@ -1477,22 +1545,21 @@
     );
     if (!firstConfirm) return;
 
-    const pin = askPinIfClosed();
+    const pin = askPinAlways('Δώσε το PIN για οριστική διαγραφή του παιχνιδιού:');
     if (pin === null) return;
 
-    clearMsg('editTeamsMsg');
+    clearMsg('matchMsg');
     const btn = document.getElementById('btnDeleteMatch');
     btn.disabled = true;
     try {
       state = await apiCall('deleteMatch', { matchId: m.matchId, pin });
-      closeEditTeamsModal();
       justCreatedRandom = false;
       renderAfterLoad();
       if (state.currentMatch) {
         showMsg('matchMsg', 'Το παιχνίδι διαγράφηκε.', 'ok');
       }
     } catch (err) {
-      showMsg('editTeamsMsg', err.message, 'error');
+      showMsg('matchMsg', err.message, 'error');
     } finally {
       btn.disabled = false;
     }
