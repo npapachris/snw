@@ -43,8 +43,45 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       margin-bottom: 12px;
     }
+    .topbar-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .nav-pills {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      height: 36px;
+      padding: 0 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .nav-btn:active { background: #f1f5f9; }
+
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-logo {
       width: 34px;
@@ -70,13 +107,14 @@
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 10px;
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     /* Animated Tagline: Mood -> Wood */
@@ -108,31 +146,65 @@
       transform-origin: 50% 65%;
       transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
     }
-    .mw-letter.m {
-      color: #d90000;
-      transform: none;
-    }
-    .mw-letter.w {
-      color: inherit;
-      opacity: 0;
-      transform: scaleX(-1) rotate(-8deg);
-    }
-    .word-morph.is-wood .mw-letter.m {
-      opacity: 0;
-      transform: scaleX(-1) rotate(8deg);
-    }
-    .word-morph.is-wood .mw-letter.w {
-      opacity: 1;
-      transform: scaleX(1) rotate(0deg);
-    }
-    .word-morph.pulse .mw-slot {
-      animation: mwFlash 0.65s ease;
-    }
+    .mw-letter.m { color: #d90000; transform: none; }
+    .mw-letter.w { color: inherit; opacity: 0; transform: scaleX(-1) rotate(-8deg); }
+    .word-morph.is-wood .mw-letter.m { opacity: 0; transform: scaleX(-1) rotate(8deg); }
+    .word-morph.is-wood .mw-letter.w { opacity: 1; transform: scaleX(1) rotate(0deg); }
+    .word-morph.pulse .mw-slot { animation: mwFlash 0.65s ease; }
     @keyframes mwFlash {
       0%   { filter: drop-shadow(0 0 0 rgba(217, 0, 0, 0)); }
       45%  { filter: drop-shadow(0 0 8px rgba(217, 0, 0, 0.35)); }
       100% { filter: drop-shadow(0 0 0 rgba(217, 0, 0, 0)); }
     }
+
+    /* Version pill on Home */
+    .version-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .version-btn:hover { color: var(--navy); border-color: #cbd5e1; }
+
+    /* Active match banner on Home */
+    .active-match-banner {
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 16px;
+      margin: 18px 0 0;
+      text-align: center;
+    }
+    .active-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .pulsing-dot {
+      width: 10px;
+      height: 10px;
+      background-color: #dc2626;
+      border-radius: 50%;
+      display: inline-block;
+      animation: glowPulse 2.4s infinite ease-in-out;
+    }
+    @keyframes glowPulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.6); }
+      50% { transform: scale(1.1); box-shadow: 0 0 10px 4px rgba(220, 38, 38, 0.4); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+    .active-badge-text { font-weight: 800; color: var(--navy); font-size: 0.95rem; }
+    .active-match-desc { font-size: 0.85rem; color: #475569; margin-bottom: 14px; }
 
     .card {
       background: var(--card);
@@ -146,11 +218,11 @@
       background: #fff;
       border: 1px solid var(--border);
       border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 0.82rem;
+      padding: 6px 12px;
+      font-size: 0.8rem;
       font-weight: 600;
       color: var(--text);
-      margin-bottom: 12px;
+      white-space: nowrap;
     }
     .center { text-align: center; }
 
@@ -206,21 +278,38 @@
     .btn-danger { background: #fee2e2; color: var(--danger); }
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
     #btnCloseOrBack {
-      height: 38px;
-      padding: 0 12px;
+      height: 36px;
+      padding: 0 11px;
       line-height: 1.1;
       text-align: center;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       white-space: nowrap;
-      font-size: 0.74rem;
+      font-size: 0.76rem;
     }
     .row { display: flex; gap: 8px; align-items: center; }
     .between { justify-content: space-between; }
 
+    /* History header link */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .link-btn {
+      background: none;
+      border: none;
+      padding: 2px 4px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--core-blue);
+      cursor: pointer;
+    }
+
     /* History 2-line rows as distinct cards */
-    #recentMatchesList {
+    .history-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -236,13 +325,8 @@
       cursor: pointer;
       transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
     }
-    .history-row:hover {
-      border-color: #cbd5e1;
-      background: #f1f5f9;
-    }
-    .history-row:active {
-      transform: scale(0.99);
-    }
+    .history-row:hover { border-color: #cbd5e1; background: #f1f5f9; }
+    .history-row:active { transform: scale(0.99); }
     .history-line-1 {
       display: flex;
       align-items: center;
@@ -251,16 +335,24 @@
       font-size: 0.86rem;
       color: var(--text);
     }
-    .history-line-2 {
-      font-size: 0.8rem;
-      color: var(--muted);
+    .history-line-2 { font-size: 0.8rem; color: var(--muted); }
+    .history-arrow { color: var(--muted); font-size: 1.05rem; line-height: 1; flex-shrink: 0; }
+
+    /* Paging bar */
+    .paging-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
     }
-    .history-arrow {
-      color: var(--muted);
-      font-size: 1.05rem;
-      line-height: 1;
-      flex-shrink: 0;
+
+    /* Under construction stats card */
+    .construction-card {
+      text-align: center;
+      padding: 42px 20px;
     }
+    .construction-icon { font-size: 2.6rem; margin-bottom: 10px; }
 
     .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 8px 0 4px; }
     .chip {
@@ -272,29 +364,10 @@
       font-weight: 600;
       cursor: pointer;
     }
-
-    .chip.core-player {
-      background: #ffffff;
-      color: var(--core-blue);
-      border-color: var(--core-blue);
-    }
-    .chip.core-player.checked {
-      background: var(--core-blue);
-      color: #ffffff;
-      border-color: var(--core-blue);
-    }
-
-    .chip.guest-player {
-      background: #ffffff;
-      color: var(--guest-gray);
-      border-color: #94a3b8;
-    }
-    .chip.guest-player.checked {
-      background: var(--guest-gray);
-      color: #ffffff;
-      border-color: var(--guest-gray);
-    }
-
+    .chip.core-player { background: #fff; color: var(--core-blue); border-color: var(--core-blue); }
+    .chip.core-player.checked { background: var(--core-blue); color: #fff; border-color: var(--core-blue); }
+    .chip.guest-player { background: #fff; color: var(--guest-gray); border-color: #94a3b8; }
+    .chip.guest-player.checked { background: var(--guest-gray); color: #fff; border-color: var(--guest-gray); }
     .chip.sel-a { background: var(--teamA); color: #fff; border-color: var(--teamA); }
     .chip.sel-b { background: var(--teamB); color: #fff; border-color: var(--teamB); }
     .chip-add { border-style: dashed; color: var(--muted); }
@@ -314,7 +387,7 @@
     .mode-card {
       border: 2px solid var(--border);
       border-radius: 14px;
-      padding: 10px 6px;
+      padding: 12px 6px;
       text-align: center;
       cursor: pointer;
       background: #fff;
@@ -325,11 +398,11 @@
     }
     .mode-card.active { border-color: var(--teamA); background: var(--teamA-soft); }
     .mode-icon-img {
-      width: 34px;
-      height: 34px;
+      width: 44px;
+      height: 44px;
       object-fit: contain;
       display: block;
-      margin-bottom: 5px;
+      margin-bottom: 6px;
     }
     .mode-title { font-size: 0.78rem; font-weight: 700; line-height: 1.2; }
     .mode-desc { font-size: 0.66rem; color: var(--muted); margin-top: 2px; }
@@ -344,22 +417,10 @@
       font-size: 1rem;
       background: #fff;
     }
-    input::placeholder {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
+    input::placeholder { font-size: 0.82rem; color: var(--muted); }
+    .hint-inline { color: var(--muted); font-weight: 500; }
 
-    .hint-inline {
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    .score-cols {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
+    .score-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
     .score-col {
       border: 1.5px solid var(--border);
       border-radius: 14px;
@@ -368,28 +429,13 @@
     }
     .score-col.a { border-color: var(--teamA); background: var(--teamA-soft); }
     .score-col.b { border-color: var(--teamB); background: var(--teamB-soft); }
-    .score-col-title {
-      font-size: 0.92rem;
-      font-weight: 800;
-      line-height: 1.2;
-    }
+    .score-col-title { font-size: 0.92rem; font-weight: 800; line-height: 1.2; }
     .score-col.a .score-col-title { color: var(--teamA); }
     .score-col.b .score-col-title { color: var(--teamB); }
-    .score-col-pair {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text);
-      margin: 2px 0 10px;
-      min-height: 1.1em;
-    }
+    .score-col-pair { font-size: 0.8rem; font-weight: 600; color: var(--text); margin: 2px 0 10px; min-height: 1.1em; }
     .score-col .field { margin-bottom: 8px; }
     .score-col .field:last-of-type { margin-bottom: 0; }
-    .score-col input:disabled {
-      background: #f1f5f9;
-      color: var(--muted);
-      opacity: 0.7;
-      cursor: not-allowed;
-    }
+    .score-col input:disabled { background: #f1f5f9; color: var(--muted); opacity: 0.7; cursor: not-allowed; }
     .score-col-total {
       margin-top: 10px;
       padding-top: 8px;
@@ -400,13 +446,7 @@
     }
     .score-col.a .score-col-total { color: var(--teamA); }
     .score-col.b .score-col-total { color: var(--teamB); }
-    .score-col-hint {
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-top: 6px;
-      font-weight: 600;
-      min-height: 1em;
-    }
+    .score-col-hint { font-size: 0.72rem; color: var(--muted); margin-top: 6px; font-weight: 600; min-height: 1em; }
 
     .msg { padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 10px; font-weight: 600; display: none; }
     .msg.error { background: #fee2e2; color: var(--danger); display: block; }
@@ -464,7 +504,16 @@
       z-index: 50;
     }
     #playerModal { z-index: 70; }
+    #changelogModal { z-index: 80; }
     .modal-card { background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 380px; }
+    .changelog-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: var(--text);
+    }
+    .changelog-list li { margin-bottom: 6px; }
   </style>
 </head>
 <body>
@@ -472,14 +521,17 @@
 
   <div id="loading" class="card center muted">Φόρτωση SNW...</div>
 
-  <!-- 1. ΑΡΧΙΚΗ ΟΘΟΝΗ (Καλωσόρισμα) -->
+  <!-- 1. ΑΡΧΙΚΗ ΟΘΟΝΗ -->
   <div id="viewHome" class="hidden">
     <div class="topbar" style="margin-bottom:14px;">
-      <span class="date-pill" id="homeDate" style="margin-bottom:0;"></span>
-      <button class="icon-btn" onclick="loadState()" title="Ανανέωση">↻</button>
+      <span class="date-pill" id="homeDate"></span>
+      <div class="row" style="gap:6px;">
+        <button class="nav-btn" onclick="openStatsView('viewHome')">📊 Στατιστικά</button>
+        <button class="icon-btn" onclick="loadState()" title="Ανανέωση">↻</button>
+      </div>
     </div>
 
-    <div class="card center" style="padding:36px 22px 26px;">
+    <div class="card center" style="padding:36px 22px 24px;">
       <div class="logo-slot-lg" style="margin:0 auto 10px; display:flex; justify-content:center;"></div>
       <div id="snwTagline" class="word-morph" onclick="replayMoodToWood()" title="Πάτα για επανάληψη">
         <span>Saturday Night&nbsp;</span>
@@ -491,15 +543,40 @@
       </div>
       <div style="width:48px; height:2px; background:var(--border); border-radius:2px; margin:20px auto;"></div>
       <h2 style="margin:0 0 8px; font-size:1.2rem; font-weight:700; color:#475569;">Έτοιμοι για ξύλο;</h2>
-      <p class="muted" style="margin:0 auto 22px; max-width:320px; line-height:1.45;">
-        Δεν υπάρχει ενεργό παιχνίδι απόψε. Δημιούργησε ένα νέο παιχνίδι για να ξεκινήσετε!
-      </p>
-      <button class="btn btn-primary" onclick="openCreateMatch()">+ Δημιουργία Παιχνιδιού</button>
+
+      <!-- Όταν ΔΕΝ υπάρχει ενεργό παιχνίδι -->
+      <div id="homeIdleBlock">
+        <p class="muted" style="margin:0 auto 22px; max-width:320px; line-height:1.45;">
+          Δεν υπάρχει ενεργό παιχνίδι απόψε. Δημιούργησε ένα νέο παιχνίδι για να ξεκινήσετε!
+        </p>
+        <button class="btn btn-primary" onclick="openCreateMatch()">+ Δημιουργία Παιχνιδιού</button>
+      </div>
+
+      <!-- Όταν ΥΠΑΡΧΕΙ ενεργό παιχνίδι -->
+      <div id="homeActiveBlock" class="active-match-banner hidden">
+        <div class="active-badge-row">
+          <span class="pulsing-dot"></span>
+          <span class="active-badge-text">Υπάρχει παιχνίδι σε εξέλιξη</span>
+        </div>
+        <div class="active-match-desc" id="activeMatchDescText">
+          Το αποψινό παιχνίδι βρίσκεται στην 1η παρτίδα!
+        </div>
+        <button class="btn btn-primary" onclick="returnToActiveMatch()">👉 Επιστροφή στο Παιχνίδι</button>
+      </div>
+
+      <div>
+        <button type="button" class="version-btn" onclick="openChangelogModal()" title="Προβολή changelog">
+          v.1.1 · Changelog
+        </button>
+      </div>
     </div>
 
     <div id="recentMatchesCard" class="card hidden">
-      <div style="font-size:0.85rem; font-weight:700; margin-bottom:10px;">Ιστορικό Παιχνιδιών</div>
-      <div id="recentMatchesList"></div>
+      <div class="section-header">
+        <div style="font-size:0.88rem; font-weight:800;">Ιστορικό Παιχνιδιών</div>
+        <button class="link-btn" onclick="openHistoryView('viewHome')">Όλα ›</button>
+      </div>
+      <div id="recentMatchesList" class="history-list"></div>
     </div>
   </div>
 
@@ -510,7 +587,7 @@
         <span class="logo-slot"></span>
         <div class="brand-title">SNW</div>
       </div>
-      <button class="btn btn-secondary btn-sm" onclick="showView('viewHome')">Ακύρωση</button>
+      <button class="btn btn-secondary btn-sm" onclick="goHomeView()">Ακύρωση</button>
     </div>
 
     <div id="createMsg" class="msg"></div>
@@ -539,7 +616,7 @@
         <div id="modeManual" class="mode-card" onclick="setMode('manual')">
           <img src="mode-manual.png" alt="Κατ' επιλογήν" class="mode-icon-img">
           <div class="mode-title">Κατ' επιλογήν</div>
-          <div class="mode-desc">Ορισμός από την παρέα</div>
+          <div class="mode-desc">Ορισμός από σένα</div>
         </div>
       </div>
 
@@ -571,17 +648,24 @@
 
   <!-- 3. ΕΠΙΣΚΟΠΗΣΗ ΠΑΙΧΝΙΔΙΟΥ -->
   <div id="viewMatch" class="hidden">
-    <div class="topbar">
-      <div class="brand">
-        <span class="logo-slot"></span>
-        <div>
-          <div class="brand-title">SNW</div>
-          <div class="brand-sub" id="matchDateSub"></div>
+    <div class="topbar-stack">
+      <div class="topbar-row">
+        <div class="brand">
+          <span class="logo-slot"></span>
+          <div>
+            <div class="brand-title">SNW</div>
+            <div class="brand-sub" id="matchDateSub"></div>
+          </div>
         </div>
-      </div>
-      <div class="row">
-        <button id="btnCloseOrBack" class="btn btn-secondary btn-sm" onclick="handleMatchHeaderAction()">Ολοκλήρωση<br>παιχνιδιού</button>
         <button class="icon-btn" onclick="refreshCurrentMatch()" title="Ανανέωση">↻</button>
+      </div>
+      <div class="topbar-row">
+        <div class="nav-pills">
+          <button class="nav-btn" onclick="goHomeView()">Αρχική</button>
+          <button class="nav-btn" onclick="openHistoryView('viewMatch')">Ιστορικό</button>
+          <button class="nav-btn" onclick="openStatsView('viewMatch')">Στατιστικά</button>
+        </div>
+        <button id="btnCloseOrBack" class="btn btn-secondary btn-sm" onclick="handleMatchHeaderAction()">Ολοκλήρωση<br>παιχνιδιού</button>
       </div>
     </div>
 
@@ -617,7 +701,8 @@
     <div style="font-weight:800; margin-bottom:8px;">Παρτίδες <span class="muted" id="gamesCountTitle"></span></div>
     <div id="gamesList"></div>
 
-    <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border);">
+    <!-- Εμφανίζεται ΜΟΝΟ σε ολοκληρωμένα (CLOSED) παιχνίδια -->
+    <div id="deleteMatchWrap" class="hidden" style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border);">
       <button id="btnDeleteMatch" type="button" class="btn btn-danger" style="width:100%;" onclick="submitDeleteMatch()">
         🗑 Διαγραφή Παιχνιδιού
       </button>
@@ -689,6 +774,75 @@
     <button id="btnSaveGame" class="btn btn-primary" onclick="submitGame()">Αποθήκευση Παρτίδας</button>
   </div>
 
+  <!-- 5. ΙΣΤΟΡΙΚΟ ΠΑΙΧΝΙΔΙΩΝ (Paging) -->
+  <div id="viewHistory" class="hidden">
+    <div class="topbar">
+      <div class="brand">
+        <span class="logo-slot"></span>
+        <div>
+          <div class="brand-title">Ιστορικό</div>
+          <div class="brand-sub" id="historyTotalSub">Όλα τα παιχνίδια</div>
+        </div>
+      </div>
+      <div class="row" style="gap:6px;">
+        <button class="nav-btn" onclick="openStatsView('viewHistory')">📊 Στατιστικά</button>
+        <button class="nav-btn" onclick="returnFromSubView()">‹ Πίσω</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="historyList" class="history-list"></div>
+      <div id="historyPagingBar" class="paging-bar hidden">
+        <button class="btn btn-secondary btn-sm" id="btnPrevPage" onclick="changeHistoryPage(-1)">‹ Προηγούμενα</button>
+        <span class="muted" id="historyPageInfo">Σελίδα 1/1</span>
+        <button class="btn btn-secondary btn-sm" id="btnNextPage" onclick="changeHistoryPage(1)">Επόμενα ›</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. ΣΤΑΤΙΣΤΙΚΑ (Under Construction) -->
+  <div id="viewStats" class="hidden">
+    <div class="topbar">
+      <div class="brand">
+        <span class="logo-slot"></span>
+        <div>
+          <div class="brand-title">Στατιστικά</div>
+          <div class="brand-sub">Ατομικά · Ζευγάρια · Αγόρια-Κορίτσια</div>
+        </div>
+      </div>
+      <button class="nav-btn" onclick="returnFromSubView()">‹ Πίσω</button>
+    </div>
+
+    <div class="card construction-card">
+      <div class="construction-icon">🚧</div>
+      <h2 style="margin:0 0 8px; font-size:1.2rem; color:var(--navy);">Under Construction</h2>
+      <p class="muted" style="margin:0 auto; max-width:300px; line-height:1.5;">
+        Η σελίδα στατιστικών ετοιμάζεται! Σύντομα εδώ θα βλέπεις αναλυτικά ατομικά σκορ, επιδόσεις ζευγαριών και το ντέρμπι Αγόρια - Κορίτσια.
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal Changelog -->
+<div id="changelogModal" class="modal-bg hidden" onclick="if (event.target === this) closeChangelogModal()">
+  <div class="modal-card">
+    <div class="row between" style="margin-bottom:10px;">
+      <div style="font-weight:800; font-size:1.05rem;">SNW v.1.1 — Changelog</div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeChangelogModal()">✕</button>
+    </div>
+    <ul class="changelog-list">
+      <li>Αυτόματο κλείσιμο προηγούμενου ενεργού παιχνιδιού κατά τη δημιουργία νέου.</li>
+      <li>Διαγραφή παιχνιδιού (με PIN) μόνο σε ολοκληρωμένα παιχνίδια.</li>
+      <li>Ιστορικό Παιχνιδιών με κάρτες 2 γραμμών, σελίδα ιστορικού με paging και «Όλα ›».</li>
+      <li>Πρόσβαση σε Αρχική, Ιστορικό και Στατιστικά όσο τρέχει παιχνίδι + banner επιστροφής στην Αρχική.</li>
+      <li>Εικονίδια modes στα 3 modes δημιουργίας παιχνιδιού.</li>
+      <li>Νέα σελίδα Στατιστικών (Under Construction).</li>
+    </ul>
+    <div style="margin-top:14px;">
+      <button type="button" class="btn btn-primary" onclick="closeChangelogModal()">Κλείσιμο</button>
+    </div>
+  </div>
 </div>
 
 <!-- Modal Προσθήκης Παίκτη -->
@@ -748,8 +902,9 @@
 
 <script>
   const API_URL = 'https://script.google.com/macros/s/AKfycbww5Y6AaaF1WgYEc6y9lav9z3tW1AC1I1o7dAfOJgjYNOqtQmvkA0u-J1QOoBCacSuJMA/exec';
-
   const SNW_LOGO_SRC = 'snw-icon.png?v=3';
+  const APP_VERSION = 'v.1.1';
+  const HISTORY_PAGE_SIZE = 10;
 
   async function apiCall(action, payload = {}) {
     const res = await fetch(API_URL, {
@@ -764,6 +919,7 @@
   }
 
   let state = null;
+  let activeMatchSnapshot = null;
   let createSelected = [];
   let createMode = 'random';
   let manualTeamMap = {};
@@ -777,20 +933,27 @@
   let editTeamMap = {};
   let mwTimer = null;
 
+  let returnView = 'viewHome';
+  let historyPage = 1;
+  let historyTotalPages = 1;
+
+  function openChangelogModal() {
+    document.getElementById('changelogModal').classList.remove('hidden');
+  }
+  function closeChangelogModal() {
+    document.getElementById('changelogModal').classList.add('hidden');
+  }
+
   function triggerMoodToWood() {
     const el = document.getElementById('snwTagline');
     if (!el) return;
     clearTimeout(mwTimer);
     el.classList.remove('is-wood', 'pulse');
     void el.offsetWidth;
-    mwTimer = setTimeout(() => {
-      el.classList.add('is-wood', 'pulse');
-    }, 1100);
+    mwTimer = setTimeout(() => { el.classList.add('is-wood', 'pulse'); }, 1100);
   }
 
-  function replayMoodToWood() {
-    triggerMoodToWood();
-  }
+  function replayMoodToWood() { triggerMoodToWood(); }
 
   function normalizeName(name) {
     return String(name || '')
@@ -829,6 +992,32 @@
     return dateShort ? `${dateShort}/${yr}` : '';
   }
 
+  function buildHistoryRowHtml(m) {
+    const dateFull = formatFullDateFromShort(m.dateShort, m.dateFull);
+    const count = Number(m.count || 0);
+    const gamesWord = count === 1 ? 'παρτίδα' : 'παρτίδες';
+    const scoreA = Number(m.teamATotal || 0);
+    const scoreB = Number(m.teamBTotal || 0);
+    const fmtA = scoreA.toLocaleString('el-GR');
+    const fmtB = scoreB.toLocaleString('el-GR');
+    const scoreStr = scoreA > scoreB
+      ? `<strong>${fmtA}</strong> – ${fmtB}`
+      : (scoreB > scoreA ? `${fmtA} – <strong>${fmtB}</strong>` : `${fmtA} – ${fmtB}`);
+    const winsA = Number(m.winsA || 0);
+    const winsB = Number(m.winsB || 0);
+    const line2 = count === 0 ? '0 παρτίδες' : `${scoreStr} · νίκες ${winsA}–${winsB}`;
+
+    return `
+      <div class="history-row" onclick="openSavedMatch('${m.matchId}')">
+        <div class="history-line-1">
+          <span><strong>${dateFull}</strong> · ${m.modeLabel} · ${count} ${gamesWord}</span>
+          <span class="history-arrow">›</span>
+        </div>
+        <div class="history-line-2">${line2}</div>
+      </div>
+    `;
+  }
+
   function isExtraPlayer(name) {
     const p = state && state.players ? state.players.find(x => x.name === name) : null;
     return p ? !p.isCore : false;
@@ -855,11 +1044,13 @@
     if (heroLogo) {
       heroLogo.innerHTML = `<img src="${SNW_LOGO_SRC}" alt="SNW" class="brand-logo-lg">`;
     }
+    const vBtn = document.querySelector('.version-btn');
+    if (vBtn) vBtn.textContent = `${APP_VERSION} · Changelog`;
     loadState();
   };
 
   function showView(id) {
-    ['loading', 'viewHome', 'viewCreate', 'viewMatch', 'viewGameForm'].forEach(v => {
+    ['loading', 'viewHome', 'viewCreate', 'viewMatch', 'viewGameForm', 'viewHistory', 'viewStats'].forEach(v => {
       document.getElementById(v).classList.toggle('hidden', v !== id);
     });
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -869,6 +1060,14 @@
     showView('loading');
     try {
       state = await apiCall('getAppState');
+      if (state.currentMatch && state.currentMatch.status === 'ACTIVE') {
+        activeMatchSnapshot = {
+          matchId: state.currentMatch.matchId,
+          completedCount: state.games ? state.games.length : 0
+        };
+      } else {
+        activeMatchSnapshot = null;
+      }
       renderAfterLoad();
     } catch (err) {
       alert('Σφάλμα φόρτωσης: ' + err.message);
@@ -896,48 +1095,118 @@
     }
   }
 
-  function renderAfterLoad() {
-    if (!state.currentMatch) {
-      document.getElementById('homeDate').textContent = state.dateLabel;
-      const rc = document.getElementById('recentMatchesCard');
-      const rl = document.getElementById('recentMatchesList');
-      if (state.recentMatches && state.recentMatches.length) {
-        rc.classList.remove('hidden');
-        rl.innerHTML = state.recentMatches.map(m => {
-          const dateFull = formatFullDateFromShort(m.dateShort, m.dateFull);
-          const count = Number(m.count || 0);
-          const gamesWord = count === 1 ? 'παρτίδα' : 'παρτίδες';
-          const scoreA = Number(m.teamATotal || 0);
-          const scoreB = Number(m.teamBTotal || 0);
-          const fmtA = scoreA.toLocaleString('el-GR');
-          const fmtB = scoreB.toLocaleString('el-GR');
-          const scoreStr = scoreA > scoreB
-            ? `<strong>${fmtA}</strong> – ${fmtB}`
-            : (scoreB > scoreA ? `${fmtA} – <strong>${fmtB}</strong>` : `${fmtA} – ${fmtB}`);
-          const winsA = Number(m.winsA || 0);
-          const winsB = Number(m.winsB || 0);
-          const line2 = count === 0
-            ? '0 παρτίδες'
-            : `${scoreStr} · νίκες ${winsA}–${winsB}`;
+  function renderHomeContent() {
+    document.getElementById('homeDate').textContent = state.dateLabel;
 
-          return `
-            <div class="history-row" onclick="openSavedMatch('${m.matchId}')">
-              <div class="history-line-1">
-                <span><strong>${dateFull}</strong> · ${m.modeLabel} · ${count} ${gamesWord}</span>
-                <span class="history-arrow">›</span>
-              </div>
-              <div class="history-line-2">${line2}</div>
-            </div>
-          `;
-        }).join('');
-      } else {
-        rc.classList.add('hidden');
-      }
-      showView('viewHome');
-      triggerMoodToWood();
+    const hasActive = Boolean(activeMatchSnapshot && activeMatchSnapshot.matchId);
+    document.getElementById('homeIdleBlock').classList.toggle('hidden', hasActive);
+    document.getElementById('homeActiveBlock').classList.toggle('hidden', !hasActive);
+
+    if (hasActive) {
+      const currentNo = Number(activeMatchSnapshot.completedCount || 0) + 1;
+      document.getElementById('activeMatchDescText').textContent =
+        `Το αποψινό παιχνίδι βρίσκεται στην ${currentNo}η παρτίδα!`;
+    }
+
+    const rc = document.getElementById('recentMatchesCard');
+    const rl = document.getElementById('recentMatchesList');
+    if (state.recentMatches && state.recentMatches.length) {
+      rc.classList.remove('hidden');
+      rl.innerHTML = state.recentMatches.map(buildHistoryRowHtml).join('');
     } else {
+      rc.classList.add('hidden');
+    }
+    showView('viewHome');
+    triggerMoodToWood();
+  }
+
+  function goHomeView() {
+    if (state && state.currentMatch && state.currentMatch.status === 'ACTIVE') {
+      activeMatchSnapshot = {
+        matchId: state.currentMatch.matchId,
+        completedCount: state.games ? state.games.length : 0
+      };
+    }
+    renderHomeContent();
+  }
+
+  async function returnToActiveMatch() {
+    if (state && state.currentMatch && activeMatchSnapshot && state.currentMatch.matchId === activeMatchSnapshot.matchId) {
       renderMatchOverview();
       showView('viewMatch');
+      return;
+    }
+    if (activeMatchSnapshot && activeMatchSnapshot.matchId) {
+      await openSavedMatch(activeMatchSnapshot.matchId);
+    } else {
+      await loadState();
+    }
+  }
+
+  function renderAfterLoad() {
+    if (state.currentMatch) {
+      renderMatchOverview();
+      showView('viewMatch');
+    } else {
+      renderHomeContent();
+    }
+  }
+
+  /* ---- History View (Paging) ---- */
+  async function openHistoryView(fromView) {
+    if (fromView && fromView !== 'viewHistory') returnView = fromView;
+    historyPage = 1;
+    await loadHistoryPage(1);
+  }
+
+  async function loadHistoryPage(page) {
+    showView('loading');
+    try {
+      const data = await apiCall('getMatchesHistory', { page, pageSize: HISTORY_PAGE_SIZE });
+      historyPage = data.page;
+      historyTotalPages = data.totalPages;
+
+      document.getElementById('historyTotalSub').textContent = `${data.totalCount} παιχνίδια συνολικά`;
+      const listEl = document.getElementById('historyList');
+      if (!data.items || !data.items.length) {
+        listEl.innerHTML = '<div class="center muted" style="padding:18px;">Δεν υπάρχουν καταχωρημένα παιχνίδια.</div>';
+      } else {
+        listEl.innerHTML = data.items.map(buildHistoryRowHtml).join('');
+      }
+
+      const bar = document.getElementById('historyPagingBar');
+      bar.classList.toggle('hidden', data.totalPages <= 1);
+      document.getElementById('historyPageInfo').textContent = `Σελίδα ${data.page}/${data.totalPages}`;
+      document.getElementById('btnPrevPage').disabled = data.page <= 1;
+      document.getElementById('btnNextPage').disabled = data.page >= data.totalPages;
+
+      showView('viewHistory');
+    } catch (err) {
+      alert('Σφάλμα φόρτωσης ιστορικού: ' + err.message);
+      returnFromSubView();
+    }
+  }
+
+  function changeHistoryPage(delta) {
+    const next = historyPage + delta;
+    if (next < 1 || next > historyTotalPages) return;
+    loadHistoryPage(next);
+  }
+
+  /* ---- Stats View (Under Construction) ---- */
+  function openStatsView(fromView) {
+    if (fromView && fromView !== 'viewStats') returnView = fromView;
+    showView('viewStats');
+  }
+
+  function returnFromSubView() {
+    if (returnView === 'viewMatch' && state && state.currentMatch) {
+      renderMatchOverview();
+      showView('viewMatch');
+    } else if (returnView === 'viewHistory') {
+      loadHistoryPage(historyPage);
+    } else {
+      renderHomeContent();
     }
   }
 
@@ -1076,6 +1345,12 @@
         teamAPlayers,
         teamBPlayers
       });
+      if (state.currentMatch) {
+        activeMatchSnapshot = {
+          matchId: state.currentMatch.matchId,
+          completedCount: state.games ? state.games.length : 0
+        };
+      }
       justCreatedRandom = (createMode === 'random');
       renderMatchOverview();
       showView('viewMatch');
@@ -1090,9 +1365,17 @@
   function renderMatchOverview() {
     const m = state.currentMatch;
     const t = state.totals;
+    if (m.status === 'ACTIVE') {
+      activeMatchSnapshot = {
+        matchId: m.matchId,
+        completedCount: t.count
+      };
+    }
+
     document.getElementById('matchDateSub').textContent = `${state.dateLabel} (${t.count} παρτίδες)`;
     document.getElementById('drawBanner').classList.toggle('hidden', !justCreatedRandom);
     document.getElementById('closedBanner').classList.toggle('hidden', m.status !== 'CLOSED');
+    document.getElementById('deleteMatchWrap').classList.toggle('hidden', m.status !== 'CLOSED');
 
     const hdrBtn = document.getElementById('btnCloseOrBack');
     hdrBtn.innerHTML = m.status === 'CLOSED' ? '‹ Αρχική' : 'Ολοκλήρωση<br>παιχνιδιού';
@@ -1150,13 +1433,14 @@
   async function handleMatchHeaderAction() {
     const m = state.currentMatch;
     if (!m || m.status === 'CLOSED') {
-      loadState();
+      await loadState();
       return;
     }
     if (!confirm('Να κλείσει το τρέχον παιχνίδι; (Θα μπορείς να το δεις ή να το επεξεργαστείς με PIN από το Ιστορικό Παιχνιδιών.)')) return;
     showView('loading');
     try {
       state = await apiCall('closeMatch', { matchId: m.matchId });
+      activeMatchSnapshot = null;
       renderAfterLoad();
     } catch (err) {
       alert('Σφάλμα: ' + err.message);
@@ -1269,12 +1553,7 @@
   function updateGamePreview() {
     const readyA = selA.length === 2;
     const readyB = selB.length === 2;
-
-    const formatPair = (sel) => {
-      if (sel.length === 2) return `${sel[0]} - ${sel[1]}`;
-      if (sel.length === 1) return `${sel[0]} - ...`;
-      return '';
-    };
+    const formatPair = (sel) => sel.length === 2 ? `${sel[0]} - ${sel[1]}` : (sel.length === 1 ? `${sel[0]} - ...` : '');
 
     document.getElementById('colPairA').textContent = formatPair(selA);
     document.getElementById('colPairB').textContent = formatPair(selB);
@@ -1292,10 +1571,8 @@
     document.getElementById('colHintA').textContent = readyA ? '' : 'Επίλεξε 2 παίκτες στο 1';
     document.getElementById('colHintB').textContent = readyB ? '' : 'Επίλεξε 2 παίκτες στο 1';
 
-    const a = (Number(birA.value) || 0) + (Number(fylA.value) || 0);
-    const b = (Number(birB.value) || 0) + (Number(fylB.value) || 0);
-    document.getElementById('colPrevA').textContent = a;
-    document.getElementById('colPrevB').textContent = b;
+    document.getElementById('colPrevA').textContent = (Number(birA.value) || 0) + (Number(fylA.value) || 0);
+    document.getElementById('colPrevB').textContent = (Number(birB.value) || 0) + (Number(fylB.value) || 0);
   }
 
   function cancelGameForm() {
@@ -1380,16 +1657,12 @@
     modalAssignToEditTeams = true;
     document.getElementById('mpName').value = '';
     clearMsg('modalMsg');
-
     const wrap = document.getElementById('mpTeamWrap');
     wrap.classList.remove('hidden');
     const sel = document.getElementById('mpTeam');
-    const nameA = document.getElementById('etNameA').value.trim() || state.currentMatch.teamAName;
-    const nameB = document.getElementById('etNameB').value.trim() || state.currentMatch.teamBName;
-    sel.options[0].text = nameA;
-    sel.options[1].text = nameB;
+    sel.options[0].text = document.getElementById('etNameA').value.trim() || state.currentMatch.teamAName;
+    sel.options[1].text = document.getElementById('etNameB').value.trim() || state.currentMatch.teamBName;
     sel.value = 'A';
-
     document.getElementById('playerModal').classList.remove('hidden');
   }
 
@@ -1552,7 +1825,7 @@
 
   async function submitDeleteMatch() {
     const m = state && state.currentMatch;
-    if (!m) return;
+    if (!m || m.status !== 'CLOSED') return;
 
     const firstConfirm = confirm(
       `Να διαγραφεί οριστικά το παιχνίδι (${state.dateLabel}) μαζί με όλες τις παρτίδες του;`
