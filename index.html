@@ -914,9 +914,22 @@
   let editTeamMap = {};
   let mwTimer = null;
 
-  let returnView = 'viewHome';
+  let viewStack = [];
   let historyPage = 1;
   let historyTotalPages = 1;
+
+  function getCurrentViewId() {
+    const ids = ['viewHome', 'viewCreate', 'viewMatch', 'viewGameForm', 'viewHistory', 'viewStats'];
+    return ids.find(id => !document.getElementById(id).classList.contains('hidden')) || null;
+  }
+
+  function pushView(fromView) {
+    const current = fromView || getCurrentViewId();
+    if (!current || ['loading', 'viewGameForm'].includes(current)) return;
+    if (viewStack[viewStack.length - 1] !== current) {
+      viewStack.push(current);
+    }
+  }
 
   function triggerMoodToWood() {
     const el = document.getElementById('snwTagline');
@@ -1042,6 +1055,7 @@
       } else {
         activeMatchSnapshot = null;
       }
+      viewStack = [];
       renderAfterLoad();
     } catch (err) {
       alert('Σφάλμα φόρτωσης: ' + err.message);
@@ -1061,6 +1075,7 @@
     try {
       state = await apiCall('getMatchDetails', { matchId });
       justCreatedRandom = false;
+      viewStack = [];
       renderMatchOverview();
       showView('viewMatch');
     } catch (err) {
@@ -1095,6 +1110,7 @@
   }
 
   function goHomeView() {
+    viewStack = [];
     if (state && state.currentMatch && state.currentMatch.status === 'ACTIVE') {
       activeMatchSnapshot = {
         matchId: state.currentMatch.matchId,
@@ -1105,6 +1121,7 @@
   }
 
   async function returnToActiveMatch() {
+    viewStack = [];
     if (state && state.currentMatch && activeMatchSnapshot && state.currentMatch.matchId === activeMatchSnapshot.matchId) {
       renderMatchOverview();
       showView('viewMatch');
@@ -1128,12 +1145,12 @@
 
   /* ---- History View (Paging) ---- */
   async function openHistoryView(fromView) {
-    if (fromView && fromView !== 'viewHistory') returnView = fromView;
+    pushView(fromView);
     historyPage = 1;
-    await loadHistoryPage(1);
+    await loadHistoryPage(1, false);
   }
 
-  async function loadHistoryPage(page) {
+  async function loadHistoryPage(page, isRecovery = false) {
     showView('loading');
     try {
       const data = await apiCall('getMatchesHistory', { page, pageSize: HISTORY_PAGE_SIZE });
@@ -1157,28 +1174,33 @@
       showView('viewHistory');
     } catch (err) {
       alert('Σφάλμα φόρτωσης ιστορικού: ' + err.message);
-      returnFromSubView();
+      if (!isRecovery) {
+        await returnFromSubView();
+      } else {
+        renderHomeContent();
+      }
     }
   }
 
   function changeHistoryPage(delta) {
     const next = historyPage + delta;
     if (next < 1 || next > historyTotalPages) return;
-    loadHistoryPage(next);
+    loadHistoryPage(next, false);
   }
 
   /* ---- Stats View (Under Construction) ---- */
   function openStatsView(fromView) {
-    if (fromView && fromView !== 'viewStats') returnView = fromView;
+    pushView(fromView);
     showView('viewStats');
   }
 
-  function returnFromSubView() {
-    if (returnView === 'viewMatch' && state && state.currentMatch) {
+  async function returnFromSubView() {
+    const prev = viewStack.pop() || 'viewHome';
+    if (prev === 'viewMatch' && state && state.currentMatch) {
       renderMatchOverview();
       showView('viewMatch');
-    } else if (returnView === 'viewHistory') {
-      loadHistoryPage(historyPage);
+    } else if (prev === 'viewHistory') {
+      await loadHistoryPage(historyPage, true);
     } else {
       renderHomeContent();
     }
