@@ -163,14 +163,20 @@
       100% { filter: drop-shadow(0 0 0 rgba(217, 0, 0, 0)); }
     }
 
-    /* Version label on Home */
-    .version-label {
+    /* Version button on Home */
+    .version-btn {
       display: inline-block;
       margin-top: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
       font-size: 0.74rem;
       font-weight: 700;
       color: var(--muted);
+      cursor: pointer;
     }
+    .version-btn:hover { color: var(--navy); border-color: #cbd5e1; }
 
     /* Active match banner on Home */
     .active-match-banner {
@@ -502,7 +508,28 @@
       z-index: 50;
     }
     #playerModal { z-index: 70; }
+    #changelogModal { z-index: 80; }
     .modal-card { background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 380px; }
+    .cl-entry { margin-bottom: 14px; }
+    .cl-entry:last-child { margin-bottom: 0; }
+    .cl-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .cl-ver { font-weight: 800; font-size: 0.95rem; color: var(--navy); }
+    .cl-date { font-size: 0.76rem; color: var(--muted); font-weight: 600; }
+    .changelog-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+    .changelog-list li { margin-bottom: 5px; }
   </style>
 </head>
 <body>
@@ -561,7 +588,7 @@
       </div>
 
       <div>
-        <span class="version-label" id="appVersionLabel">v.1.1</span>
+        <button type="button" class="version-btn" id="appVersionBtn" onclick="openChangelogModal()">v.1.1</button>
       </div>
     </div>
 
@@ -826,6 +853,20 @@
 
 </div>
 
+<!-- Modal Changelog -->
+<div id="changelogModal" class="modal-bg hidden" onclick="if (event.target === this) closeChangelogModal()">
+  <div class="modal-card" style="max-height:80vh; overflow-y:auto;">
+    <div class="row between" style="margin-bottom:12px;">
+      <div style="font-weight:800; font-size:1.05rem;">SNW — Ιστορικό Εκδόσεων</div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeChangelogModal()">✕</button>
+    </div>
+    <div id="changelogBody"></div>
+    <div style="margin-top:14px;">
+      <button type="button" class="btn btn-primary" onclick="closeChangelogModal()">Κλείσιμο</button>
+    </div>
+  </div>
+</div>
+
 <!-- Modal Προσθήκης Παίκτη -->
 <div id="playerModal" class="modal-bg hidden">
   <div class="modal-card">
@@ -884,8 +925,24 @@
 <script>
   const API_URL = 'https://script.google.com/macros/s/AKfycbww5Y6AaaF1WgYEc6y9lav9z3tW1AC1I1o7dAfOJgjYNOqtQmvkA0u-J1QOoBCacSuJMA/exec';
   const SNW_LOGO_SRC = 'snw-icon.png?v=3';
-  const APP_VERSION = 'v.1.1';
   const HISTORY_PAGE_SIZE = 10;
+
+  const CHANGELOG = [
+    {
+      version: 'v.1.1',
+      date: '02/01/2027',
+      items: [
+        'Αυτόματο κλείσιμο προηγούμενου ενεργού παιχνιδιού κατά τη δημιουργία νέου.',
+        'Διαγραφή παιχνιδιού (με PIN) μόνο σε ολοκληρωμένα παιχνίδια.',
+        'Ιστορικό Παιχνιδιών με κάρτες 2 γραμμών, ξεχωριστή σελίδα με paging και «Όλα ›».',
+        'Πρόσβαση σε Αρχική, Ιστορικό και Stats όσο τρέχει παιχνίδι + banner επιστροφής στην Αρχική.',
+        'Στοίβα πλοήγησης για σωστό «‹ Πίσω» ανάμεσα σε Αρχική, Ιστορικό και Stats.',
+        'Εικονίδια στα 3 modes δημιουργίας παιχνιδιού.',
+        'Νέα σελίδα Stats (Under Construction).'
+      ]
+    }
+  ];
+  const APP_VERSION = CHANGELOG[0].version;
 
   async function apiCall(action, payload = {}) {
     const res = await fetch(API_URL, {
@@ -917,6 +974,26 @@
   let viewStack = [];
   let historyPage = 1;
   let historyTotalPages = 1;
+
+  function openChangelogModal() {
+    const body = document.getElementById('changelogBody');
+    body.innerHTML = CHANGELOG.map(entry => `
+      <div class="cl-entry">
+        <div class="cl-head">
+          <span class="cl-ver">${entry.version}</span>
+          <span class="cl-date">${entry.date}</span>
+        </div>
+        <ul class="changelog-list">
+          ${entry.items.map(item => `<li>${item}</li>`).join('')}
+        </ul>
+      </div>
+    `).join('');
+    document.getElementById('changelogModal').classList.remove('hidden');
+  }
+
+  function closeChangelogModal() {
+    document.getElementById('changelogModal').classList.add('hidden');
+  }
 
   function getCurrentViewId() {
     const ids = ['viewHome', 'viewCreate', 'viewMatch', 'viewGameForm', 'viewHistory', 'viewStats'];
@@ -1031,8 +1108,8 @@
     if (heroLogo) {
       heroLogo.innerHTML = `<img src="${SNW_LOGO_SRC}" alt="SNW" class="brand-logo-lg">`;
     }
-    const vLbl = document.getElementById('appVersionLabel');
-    if (vLbl) vLbl.textContent = APP_VERSION;
+    const vBtn = document.getElementById('appVersionBtn');
+    if (vBtn) vBtn.textContent = APP_VERSION;
     loadState();
   };
 
