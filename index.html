@@ -81,6 +81,12 @@
       white-space: nowrap;
     }
     .nav-btn:active { background: #f1f5f9; }
+    .nav-icon-gray {
+      width: 14px;
+      height: 14px;
+      fill: #64748b;
+      flex-shrink: 0;
+    }
 
     .brand { display: flex; align-items: center; gap: 10px; }
     .brand-logo {
@@ -157,22 +163,14 @@
       100% { filter: drop-shadow(0 0 0 rgba(217, 0, 0, 0)); }
     }
 
-    /* Version pill on Home */
-    .version-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+    /* Version label on Home */
+    .version-label {
+      display: inline-block;
       margin-top: 14px;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 11px;
       font-size: 0.74rem;
       font-weight: 700;
       color: var(--muted);
-      cursor: pointer;
     }
-    .version-btn:hover { color: var(--navy); border-color: #cbd5e1; }
 
     /* Active match banner on Home */
     .active-match-banner {
@@ -350,7 +348,7 @@
     /* Under construction stats card */
     .construction-card {
       text-align: center;
-      padding: 42px 20px;
+      padding: 48px 20px;
     }
     .construction-icon { font-size: 2.6rem; margin-bottom: 10px; }
 
@@ -504,16 +502,7 @@
       z-index: 50;
     }
     #playerModal { z-index: 70; }
-    #changelogModal { z-index: 80; }
     .modal-card { background: #fff; border-radius: 16px; padding: 18px; width: 100%; max-width: 380px; }
-    .changelog-list {
-      margin: 0;
-      padding-left: 18px;
-      font-size: 0.85rem;
-      line-height: 1.55;
-      color: var(--text);
-    }
-    .changelog-list li { margin-bottom: 6px; }
   </style>
 </head>
 <body>
@@ -526,7 +515,14 @@
     <div class="topbar" style="margin-bottom:14px;">
       <span class="date-pill" id="homeDate"></span>
       <div class="row" style="gap:6px;">
-        <button class="nav-btn" onclick="openStatsView('viewHome')">📊 Στατιστικά</button>
+        <button class="nav-btn" onclick="openStatsView('viewHome')">
+          <svg class="nav-icon-gray" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="2" y="8" width="3" height="6" rx="1"></rect>
+            <rect x="6.5" y="4" width="3" height="10" rx="1"></rect>
+            <rect x="11" y="6" width="3" height="8" rx="1"></rect>
+          </svg>
+          <span>Stats</span>
+        </button>
         <button class="icon-btn" onclick="loadState()" title="Ανανέωση">↻</button>
       </div>
     </div>
@@ -565,9 +561,7 @@
       </div>
 
       <div>
-        <button type="button" class="version-btn" onclick="openChangelogModal()" title="Προβολή changelog">
-          v.1.1 · Changelog
-        </button>
+        <span class="version-label" id="appVersionLabel">v.1.1</span>
       </div>
     </div>
 
@@ -663,7 +657,14 @@
         <div class="nav-pills">
           <button class="nav-btn" onclick="goHomeView()">Αρχική</button>
           <button class="nav-btn" onclick="openHistoryView('viewMatch')">Ιστορικό</button>
-          <button class="nav-btn" onclick="openStatsView('viewMatch')">Στατιστικά</button>
+          <button class="nav-btn" onclick="openStatsView('viewMatch')">
+            <svg class="nav-icon-gray" viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="2" y="8" width="3" height="6" rx="1"></rect>
+              <rect x="6.5" y="4" width="3" height="10" rx="1"></rect>
+              <rect x="11" y="6" width="3" height="8" rx="1"></rect>
+            </svg>
+            <span>Stats</span>
+          </button>
         </div>
         <button id="btnCloseOrBack" class="btn btn-secondary btn-sm" onclick="handleMatchHeaderAction()">Ολοκλήρωση<br>παιχνιδιού</button>
       </div>
@@ -785,7 +786,14 @@
         </div>
       </div>
       <div class="row" style="gap:6px;">
-        <button class="nav-btn" onclick="openStatsView('viewHistory')">📊 Στατιστικά</button>
+        <button class="nav-btn" onclick="openStatsView('viewHistory')">
+          <svg class="nav-icon-gray" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="2" y="8" width="3" height="6" rx="1"></rect>
+            <rect x="6.5" y="4" width="3" height="10" rx="1"></rect>
+            <rect x="11" y="6" width="3" height="8" rx="1"></rect>
+          </svg>
+          <span>Stats</span>
+        </button>
         <button class="nav-btn" onclick="returnFromSubView()">‹ Πίσω</button>
       </div>
     </div>
@@ -800,49 +808,22 @@
     </div>
   </div>
 
-  <!-- 6. ΣΤΑΤΙΣΤΙΚΑ (Under Construction) -->
+  <!-- 6. STATS (Under Construction) -->
   <div id="viewStats" class="hidden">
     <div class="topbar">
       <div class="brand">
         <span class="logo-slot"></span>
-        <div>
-          <div class="brand-title">Στατιστικά</div>
-          <div class="brand-sub">Ατομικά · Ζευγάρια · Αγόρια-Κορίτσια</div>
-        </div>
+        <div class="brand-title">Stats</div>
       </div>
       <button class="nav-btn" onclick="returnFromSubView()">‹ Πίσω</button>
     </div>
 
     <div class="card construction-card">
       <div class="construction-icon">🚧</div>
-      <h2 style="margin:0 0 8px; font-size:1.2rem; color:var(--navy);">Under Construction</h2>
-      <p class="muted" style="margin:0 auto; max-width:300px; line-height:1.5;">
-        Η σελίδα στατιστικών ετοιμάζεται! Σύντομα εδώ θα βλέπεις αναλυτικά ατομικά σκορ, επιδόσεις ζευγαριών και το ντέρμπι Αγόρια - Κορίτσια.
-      </p>
+      <h2 style="margin:0; font-size:1.2rem; color:var(--navy);">Under Construction</h2>
     </div>
   </div>
 
-</div>
-
-<!-- Modal Changelog -->
-<div id="changelogModal" class="modal-bg hidden" onclick="if (event.target === this) closeChangelogModal()">
-  <div class="modal-card">
-    <div class="row between" style="margin-bottom:10px;">
-      <div style="font-weight:800; font-size:1.05rem;">SNW v.1.1 — Changelog</div>
-      <button type="button" class="btn btn-secondary btn-sm" onclick="closeChangelogModal()">✕</button>
-    </div>
-    <ul class="changelog-list">
-      <li>Αυτόματο κλείσιμο προηγούμενου ενεργού παιχνιδιού κατά τη δημιουργία νέου.</li>
-      <li>Διαγραφή παιχνιδιού (με PIN) μόνο σε ολοκληρωμένα παιχνίδια.</li>
-      <li>Ιστορικό Παιχνιδιών με κάρτες 2 γραμμών, σελίδα ιστορικού με paging και «Όλα ›».</li>
-      <li>Πρόσβαση σε Αρχική, Ιστορικό και Στατιστικά όσο τρέχει παιχνίδι + banner επιστροφής στην Αρχική.</li>
-      <li>Εικονίδια modes στα 3 modes δημιουργίας παιχνιδιού.</li>
-      <li>Νέα σελίδα Στατιστικών (Under Construction).</li>
-    </ul>
-    <div style="margin-top:14px;">
-      <button type="button" class="btn btn-primary" onclick="closeChangelogModal()">Κλείσιμο</button>
-    </div>
-  </div>
 </div>
 
 <!-- Modal Προσθήκης Παίκτη -->
@@ -936,13 +917,6 @@
   let returnView = 'viewHome';
   let historyPage = 1;
   let historyTotalPages = 1;
-
-  function openChangelogModal() {
-    document.getElementById('changelogModal').classList.remove('hidden');
-  }
-  function closeChangelogModal() {
-    document.getElementById('changelogModal').classList.add('hidden');
-  }
 
   function triggerMoodToWood() {
     const el = document.getElementById('snwTagline');
@@ -1044,8 +1018,8 @@
     if (heroLogo) {
       heroLogo.innerHTML = `<img src="${SNW_LOGO_SRC}" alt="SNW" class="brand-logo-lg">`;
     }
-    const vBtn = document.querySelector('.version-btn');
-    if (vBtn) vBtn.textContent = `${APP_VERSION} · Changelog`;
+    const vLbl = document.getElementById('appVersionLabel');
+    if (vLbl) vLbl.textContent = APP_VERSION;
     loadState();
   };
 
